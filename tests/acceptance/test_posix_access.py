@@ -223,6 +223,9 @@ def test_descriptors_are_released(tmp_path: Path, links: None) -> None:
         inventory, reader = scanned(root)
         for entry in inventory.readable_files():
             reader.read(entry.path)
+    # A fresh reader for the refused read: each file may be requested at most once
+    # (SPECIFICATION.md Section 5.4), and the reader above has read every file.
+    _, reader = scanned(root)
     os.rename(root / "a" / "b", tmp_path / "b-moved")
     os.symlink(outside, root / "a" / "b", target_is_directory=True)
     assert reader.read(p("a", "b", "f.txt")).skip_reason.value == "changed_during_scan"

@@ -152,7 +152,8 @@ def test_distributions_are_built_once_and_tested_on_every_configuration() -> Non
         r"(?m)^  build:\n    name: Build distributions\n    runs-on: ubuntu-", WORKFLOW
     )
     assert re.search(r"(?m)^  verify:\n(?:    .*\n)*?    needs: build\n", WORKFLOW)
-    assert 'REPOAUDIT_REQUIRE_DIST: "1"' in WORKFLOW
+    assert WORKFLOW.count('REPOAUDIT_REQUIRE_DIST: "1"') == 2  # build job and every matrix job
+    assert "distributions-sha256.txt" in WORKFLOW  # digests of the files each job tested
     constraints = (REPO_ROOT / ".github" / "build-constraints.txt").read_text(encoding="utf-8")
     requirements = [line for line in constraints.splitlines() if re.match(r"^[A-Za-z]", line)]
     assert len(requirements) == 1

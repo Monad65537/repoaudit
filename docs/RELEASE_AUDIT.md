@@ -149,8 +149,8 @@ RepoAudit does not claim race-free operation or sandbox-grade isolation.
   with `LICENSE` (Copyright (c) 2026 Monad); console entry point
   `repoaudit = repoaudit.cli:main`; `py.typed`; no `Requires-Dist`. The development tools
   (pytest, Ruff, jsonschema) are a PEP 735 dependency group and never runtime
-  requirements. The classifiers name only the verified operating systems and CPython
-  3.12, 3.13 and 3.14.
+  requirements. The classifiers declare development status `3 - Alpha` and name only the
+  verified operating systems and CPython 3.12, 3.13 and 3.14.
 - **Build.** `uv build --build-constraints .github/build-constraints.txt --require-hashes`
   builds the sdist in an isolated environment with setuptools 84.2.1, pinned by version
   and hash, and builds the wheel from the sdist. In CI a single Linux job builds both with

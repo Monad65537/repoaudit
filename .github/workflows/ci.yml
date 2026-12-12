@@ -62,6 +62,17 @@ jobs:
           ls -l "${DIST}"
           sha256sum "${DIST}"/repoaudit-*
 
+      # Archive contents and core metadata (version, Alpha status, no dependencies) are
+      # checked here, before upload, and again by every matrix job.
+      - name: Validate the distributions (T-PKG-001)
+        env:
+          REPOAUDIT_REQUIRE_DIST: "1"
+        run: |
+          export REPOAUDIT_DIST_DIR="${RUNNER_TEMP}/dist"
+          uv sync --locked --python 3.12
+          uv run --locked pytest -rs -p no:cacheprovider tests/packaging \
+            -k "test_wheel_contents_and_metadata or test_sdist_contains_the_build_inputs_only"
+
       - name: Install from the sdist into a fresh environment
         run: |
           VENV="${RUNNER_TEMP}/sdist-env"
@@ -215,6 +226,9 @@ jobs:
           REPOAUDIT_REQUIRE_DIST: "1"
         run: |
           export REPOAUDIT_DIST_DIR="${RUNNER_TEMP}/dist"
+          # Record the digests of the exact files tested in this job.
+          uv run --locked python -c 'import hashlib, os, pathlib; [print(hashlib.sha256(p.read_bytes()).hexdigest(), p.stat().st_size, p.name) for p in sorted(pathlib.Path(os.environ["REPOAUDIT_DIST_DIR"]).iterdir())]' \
+            | tee "${EVIDENCE}/distributions-sha256.txt"
           rm -f "${RAW}/junit-packaging.xml"
           started="$(date +%s)"
           status=0

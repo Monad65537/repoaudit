@@ -2069,4 +2069,4 @@ candidate commit is verified only by its own CI run. RG-3 is retained.
 | 3 | 5.11, 12 (L14) | Replace the "not yet verified" statements with the verified scope | Documentation of accepted evidence. |
 | 4 | 12 (L18) | Document the CI-005 presence heuristic | Disclosure of a known heuristic limitation; the rule is unchanged. |
 | 5 | 11.4 | Synthetic secret-shaped values no longer appear in test IDs (T-SEC-007); the descriptor-count precondition of a T-RG-001 test is a capability probe | Test-quality corrections deferred from Phase 5B.2. Detection patterns and coverage are unchanged. |
-| 6 | 2 (TC-6) | Package classifiers name the three verified operating systems and CPython instead of "OS Independent" | Accuracy of metadata claims. |
+| 6 | 2 (TC-6) | Package classifiers name the three verified operating systems and CPython instead of "OS Independent"; the development status classifier is `3 - Alpha` | Accuracy of metadata claims; the stage is a maintainer decision (Phase 6A). |

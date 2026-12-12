@@ -95,6 +95,7 @@ def _assert_core_metadata(text: str) -> None:
     assert metadata["Description-Content-Type"] == "text/markdown"
     assert metadata.get_payload() == (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     classifiers = metadata.get_all("Classifier")
+    assert "Development Status :: 3 - Alpha" in classifiers
     assert "Programming Language :: Python :: 3.12" in classifiers
     assert not any(c.startswith("License ::") for c in classifiers)  # PEP 639 expression
 

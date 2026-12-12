@@ -66,7 +66,8 @@ becomes the 0.1.0 entry when that version is published.
 ### Changed
 
 - Package classifiers name the verified operating systems (Windows, Linux, macOS) and
-  CPython instead of "OS Independent"; project URLs added. No runtime change.
+  CPython instead of "OS Independent", and the development status is Alpha (previously
+  Pre-Alpha); project URLs added. No runtime change.
 - README rewritten as public documentation; SECURITY.md states that no private reporting
   channel is active yet and documents the known limitations.
 - Tests use descriptive IDs for synthetic secret cases, so no secret-shaped value appears

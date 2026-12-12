@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Monad" }]
 keywords = ["audit", "repository", "hygiene", "static-analysis", "cli"]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Operating System :: MacOS",

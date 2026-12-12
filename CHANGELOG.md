@@ -6,8 +6,18 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
-No version has been released yet. This section is the release candidate for 0.1.0; it
-becomes the 0.1.0 entry when that version is published.
+### Changed
+
+- Documentation records the published 0.1.0 release: README installation from the release
+  wheel, the release verification run, and the active private vulnerability reporting
+  channel in SECURITY.md. The README warns that the name `repoaudit` on PyPI belongs to an
+  unrelated project. No code, dependency or test change.
+
+## [0.1.0] - 2026-12-12
+
+First public release, published as a GitHub pre-release (alpha) from commit `36ebfaf`,
+tag `v0.1.0`, with the wheel and sdist built and verified by workflow run 49022470347.
+Not published on PyPI.
 
 ### Added
 
@@ -90,3 +100,6 @@ becomes the 0.1.0 entry when that version is published.
   report-facing metadata only. Filenames remain visible as described by limitation L16.
 - Report stdout uses UTF-8/LF, including redirects under Windows console encodings.
   Output failures fail the command before threshold results are announced.
+
+[Unreleased]: https://github.com/Monad65537/repoaudit/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Monad65537/repoaudit/releases/tag/v0.1.0

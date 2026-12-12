@@ -5,13 +5,13 @@
 | Product | RepoAudit 0.1.0 |
 | Specification | `SPECIFICATION.md`, version 0.1.0, report schema 1.0, change record through Appendix D.7 |
 | Verified baseline commit | `f422ae831c33dccab880c39453a4d9ef513e5efd` (CI run 48995572010) |
-| Release candidate | The commit that adds this document (Phase 5C). Its identity is recorded outside this file, because a file cannot contain the hash of the commit that adds it. |
-| Candidate CI status | **Not yet run.** The candidate is verified only by its own successful nine-job run. |
-| Publication status | Not published. No tag, GitHub release or package-index upload exists. |
+| Released commit | `36ebfaf53d63661cc764e18246e98132986dd16c`, annotated tag `v0.1.0` |
+| Release CI | Workflow run [49022470347](https://github.com/Monad65537/repoaudit/actions/runs/49022470347) (push, attempt 1): all ten jobs succeeded |
+| Publication status | Published on 2026-12-12 as the GitHub pre-release [v0.1.0](https://github.com/Monad65537/repoaudit/releases/tag/v0.1.0) with the CI-built wheel and sdist and `SHA256SUMS.txt`. Not published on PyPI. |
 
 This document summarizes the evidence for releasing 0.1.0. It distinguishes the
-historical, verified baseline commit from the release candidate. Statements about the
-candidate are local verification only, until its CI run succeeds.
+historical baseline commit verified in Phase 5B.2 from the released commit, which was
+verified by its own CI run (Section 4) before publication.
 
 ## 1. Product Scope
 
@@ -98,10 +98,32 @@ Baseline commit `f422ae831c33dccab880c39453a4d9ef513e5efd`, workflow run 4899557
   a defect in one test, which reused a reader that had already read every file. The test-only
   correction (3 added lines) is the change between the two commits.
 
+Released commit `36ebfaf53d63661cc764e18246e98132986dd16c`, workflow run
+[49022470347](https://github.com/Monad65537/repoaudit/actions/runs/49022470347) (push, attempt 1), all ten jobs successful: one Linux job that built
+the distributions once (and checked their contents and metadata) and the nine
+verification jobs on the same runner images and CPython versions as above. Each
+configuration collected 1,704 tests, with no failures:
+
+| Runner image | Passed | Skipped |
+|---|---|---|
+| ubuntu-26.04 | 1,686 per job | 18 |
+| macos-26 | 1,684 per job | 20 |
+| windows-2025 | 1,678 per job | 26 |
+
+- Compared with the baseline, each job skips the 5 installed-distribution tests in the
+  full-suite step, because they run in their own required step; Windows also skips the
+  POSIX-only name test (T-XPL-002), which NTFS cannot represent. Every other skip is the
+  same capability skip as above.
+- Mandatory POSIX verification: 54 executions, 54 passed, 0 skipped; descriptor-relative
+  mode active on every Linux and macOS job.
+- Installed-distribution tests (T-PKG-001, T-PKG-002): 45 executions, 45 passed, against
+  the files of the build job, downloaded with digest verification.
+- Acceptance fixtures, 15 golden reports, schema validation and the CLI smoke tests passed
+  on every job. The self-audit scored 96 of 96.
+
 Release gates (SPECIFICATION.md 11.4): RG-1 and RG-2 are verified for the baseline commit
-and that matrix. RG-3 (documented Windows residual races) is retained. The release
-candidate changes tests, CI, packaging metadata and documentation, but no runtime code. It
-still needs its own successful run.
+and for the released commit, each with that matrix. RG-3 (documented Windows residual
+races) is retained. Commits after the release are verified only by their own runs.
 
 Not verified: other operating systems and versions, other architectures (for example
 Linux arm64, macOS x86_64 or Windows arm64), Python implementations other than CPython,
@@ -163,7 +185,7 @@ RepoAudit does not claim race-free operation or sandbox-grade isolation.
 
   The run itself covers version, help, all three formats, exit codes 0, 1 and 2, and
   `--output`. The build job also installs the sdist into a fresh environment.
-- **Release-candidate local verification (Windows, CPython 3.12.10, 3.13.16 and
+- **Local verification before release (Windows, CPython 3.12.10, 3.13.16 and
   3.14.7).** On each version:
   - The packaging tests passed (5 of 5).
   - The sdist installed and ran correctly in an environment that contained only
@@ -172,9 +194,19 @@ RepoAudit does not claim race-free operation or sandbox-grade isolation.
     environments that are not project dependencies.
   - `packaging.metadata` validation passed.
 
-  The release artifacts are the files built by the candidate's CI build job on Linux. Their
-  names, sizes and SHA-256 hashes are recorded when that run succeeds. Local Windows builds
-  differ in metadata line endings.
+  Local Windows builds differ in metadata line endings and are not release artifacts.
+- **Release artifacts.** The files built by the Linux build job of run 49022470347 and
+  attached unchanged to the v0.1.0 release:
+
+  | File | Bytes | SHA-256 |
+  |---|---|---|
+  | `repoaudit-0.1.0-py3-none-any.whl` | 96,925 | `eed933149ce2e79fb89b167e17e92ba3015db13a275b7212bb051e969e864398` |
+  | `repoaudit-0.1.0.tar.gz` | 83,441 | `269cd66b3f3b923e3b7e6f6a41f78fb1b53c97c0b881f80c968e7fb1bd1ac676` |
+
+  Every verification job recorded these hashes for the files it tested. The files were
+  downloaded again from the public release and matched; the wheel installed from its
+  public URL into fresh environments with CPython 3.12, 3.13 and 3.14 and passed the
+  version, help, format, threshold and output checks.
 - **Reproducibility.**
   - The source inputs are reproducible: the committed tree and the hash-pinned backend.
   - The wheel is byte-for-byte reproducible with the same `SOURCE_DATE_EPOCH` on the same
@@ -208,28 +240,24 @@ RepoAudit does not claim race-free operation or sandbox-grade isolation.
 - CI-005 credits any build or release pattern, including `actions/upload-artifact` used
   only for test results (L18). RepoAudit's own workflow also builds distributions, so its
   CI-005 pass does not depend on this heuristic.
-- Self-audit of the candidate: 96 of 96, complete; SEC-002 passes. The score is 2 points
+- Self-audit of the released commit: 96 of 96, complete; SEC-002 passes. The score is 2 points
   higher than the baseline's 94 because `.github/dependabot.yml` satisfies SEC-005. The
   rules that still fail are TST-005 (coverage measurement), MNT-003 (pre-commit hooks) and
   MNT-006 (static type checker). They reflect tooling the project does not use, and the
   project was not changed only to raise its own score.
 
-## 10. Remaining Publication Requirements (Phase 6)
+## 10. Publication Record (Phase 6)
 
-Each step requires explicit maintainer approval:
-
-1. Push the release-candidate commit and confirm that all nine jobs succeed, including
-   the mandatory POSIX gate and the installed-distribution tests on every configuration.
-   Record the run ID, the artifact names, sizes and SHA-256 hashes.
-2. Review the candidate's CI evidence. Rename the `Unreleased` changelog section to
-   `0.1.0` with the release date. Update the README status note and SECURITY.md. These
-   documentation changes need their own CI run.
-3. Make the repository public. Then enable GitHub private vulnerability reporting in
-   Settings, under Advanced Security, "Private vulnerability reporting". GitHub offers it
-   only for public repositories. Replace the "not active yet" statement in SECURITY.md
-   with the link to the repository's security advisories page.
-4. Create the signed or annotated tag `v0.1.0` on the verified commit, and a GitHub
-   release with the CI-built distributions and their SHA-256 hashes.
-5. Optionally upload the same CI-built files to PyPI. Use trusted publishing or a scoped
-   token that is never committed. Verify the upload with a clean install from the index.
-   Only after that upload succeeds may the README document `pip install repoaudit`.
+1. Phase 6A: the classifier was set to `3 - Alpha` and the released commit passed workflow
+   run 49022470347 (Section 4).
+2. The repository was made public on 2026-12-12 and GitHub private vulnerability reporting
+   was enabled: [https://github.com/Monad65537/repoaudit/security/advisories/new](https://github.com/Monad65537/repoaudit/security/advisories/new).
+3. The annotated tag `v0.1.0` points to the released commit. The GitHub pre-release
+   [v0.1.0](https://github.com/Monad65537/repoaudit/releases/tag/v0.1.0) attaches the two CI-built distributions and `SHA256SUMS.txt`
+   (Section 7).
+4. The documentation was reconciled afterwards in a separate documentation-only commit on
+   `main`. That commit is not the released source commit and is verified only by its own
+   CI run.
+5. No package-index upload was made. The name `repoaudit` on PyPI belongs to an unrelated
+   project, so a future index upload needs a different distribution name, which requires
+   a new release.

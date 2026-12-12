@@ -4,7 +4,7 @@
 |---|---|
 | Target version | 0.1.0 |
 | Baseline | `SPECIFICATION.md` (change record through Appendix D.7) |
-| Status | Phase 5 implemented: release candidate prepared locally in Phase 5C, awaiting maintainer acceptance and the candidate's own nine-job CI run. Phases 0-4, 5A, 5B.1 and 5B.2 accepted. RG-1 and RG-2 verified for commit `f422ae8` (workflow run 48995572010, Spec 11.4); RG-3 retained. Phase 6 (publication) not started. |
+| Status | Phase 6 implemented: all phases complete. Phases 0-4, 5A, 5B.1, 5B.2, 5C and 6A accepted; Phase 6B published 0.1.0 on 2026-12-12 as the GitHub pre-release `v0.1.0` (commit `36ebfaf`). RG-1 and RG-2 verified for commit `f422ae8` (workflow run 48995572010) and for the released commit (workflow run 49022470347), Spec 11.4; RG-3 retained. |
 
 Each phase ends with a report to the maintainer and requires explicit approval before the
 next phase starts. A phase is complete when its exit criteria are met and the locked
@@ -22,7 +22,7 @@ environment, pytest, Ruff lint and format checks, and dependency check pass.
 | 3 | Content analysis, rules, engine and scoring | Read scheduling, secret detector, manifest parsing, facts, 34 rule evaluators, prerequisite engine, scoring |
 | 4 | Reporting and CLI integration | JSON, text, Markdown renderers, JSON Schema, full CLI, output writing |
 | 5 | Acceptance, portability and release readiness | Release-wide acceptance and determinism, POSIX hardening, cross-platform verification, packaging tests, project CI, user documentation |
-| 6 | Publication (requires approval) | Candidate CI run, public repository, private vulnerability reporting, tag, GitHub release, package index upload |
+| 6 | Publication (requires approval) | 6A: candidate CI run; 6B: public repository, private vulnerability reporting, tag `v0.1.0`, GitHub pre-release. No package index upload |
 
 ---
 
@@ -206,7 +206,8 @@ T-RD-009) stays in Phase 2 and is tested in `unit/test_reader.py`.
    remaining catalog tests (T-DET-002 to T-DET-004, T-ACC-006, T-ACC-007, T-XPL-002,
    T-XPL-003, T-DOC-003), `.github/dependabot.yml`, `docs/RULES.md`, public documentation and
    `docs/RELEASE_AUDIT.md`. One local commit; pushing it, and so its CI run, needs separate
-   approval.
+   approval. Completed: with the Phase 6A classifier commit, commit `36ebfaf` passed
+   workflow run 49022470347 and was released as `v0.1.0` (Phase 6B).
 
 ### Exit criteria
 

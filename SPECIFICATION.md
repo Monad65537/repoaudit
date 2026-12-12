@@ -4,7 +4,7 @@
 |---|---|
 | Product | RepoAudit |
 | Version | 0.1.0 |
-| Document status | Phase 5 release candidate (Phases 0-4, 5A, 5B.1 and 5B.2 accepted; changes recorded in Appendix D) |
+| Document status | Released as 0.1.0 (alpha) on 2026-12-12, tag `v0.1.0` (all phases accepted; changes recorded in Appendix D) |
 | Report schema version | 1.0 |
 | License | MIT |
 
@@ -1678,7 +1678,14 @@ macOS job and 1,652 passed and 20 skipped per Windows job, with no failures; eve
 came from a capability probe (Section 11.3). All 54 mandatory T-RG-001 executions (nine
 tests on six configurations) passed. RG-1 and RG-2 are therefore verified for that commit
 and that matrix; RG-3 is retained. A later commit, including a release candidate, is
-verified only by its own successful run of the same workflow. This finite verification
+verified only by its own successful run of the same workflow.
+
+Status (Phase 6A, accepted). The released commit
+`36ebfaf53d63661cc764e18246e98132986dd16c` (tag `v0.1.0`) passed workflow run 49022470347
+(push, attempt 1): the build job and all nine matrix jobs succeeded on the same images and
+interpreters, all 54 mandatory T-RG-001 executions passed and the installed-distribution
+tests passed on all nine configurations. RG-1 and RG-2 are verified for the released
+commit; RG-3 is retained. This finite verification
 covers the tested systems, interpreters and test cases; it does not establish isolation
 on other file systems or against concurrent adversarial modification (L9, L14, L17).
 

@@ -2,29 +2,29 @@
 
 ## Project Status
 
-RepoAudit 0.1.0 is a release candidate and has not been published. No version is
-supported for production use yet, and no security fixes are provided for unreleased
-builds.
+RepoAudit 0.1.0 is an alpha release, published on 2026-12-12 as a GitHub pre-release.
+Alpha releases may change the rule catalog, report formats and command-line interface.
+Security support is provided on a best-effort basis by a single maintainer, without a
+guaranteed response time.
 
 ## Supported Versions
 
 | Version | Supported |
 |---|---|
-| 0.1.0 (release candidate, unpublished) | No |
+| 0.1.0 (alpha, latest release) | Yes, best effort |
 
-This table will be updated when 0.1.0 is released.
+Only the latest release receives security fixes. Fixes are published as a new release;
+earlier releases are not patched.
 
 ## Reporting a Vulnerability
 
-A private vulnerability reporting channel is **not active yet**. The intended channel is
-GitHub private vulnerability reporting for this repository. GitHub offers it only for
-public repositories, so it can be enabled only when the repository is published; it will
-be enabled, and this section updated with the link, before the first release.
+Report vulnerabilities privately through GitHub private vulnerability reporting:
+[https://github.com/Monad65537/repoaudit/security/advisories/new](https://github.com/Monad65537/repoaudit/security/advisories/new)
+(the repository's Security tab, "Report a vulnerability"; a GitHub account is required).
 
-Until then, please do not disclose vulnerability details in public issues, pull requests,
-discussions or other public places. If you have found a vulnerability, contact the
-maintainer privately through the platform where you obtained the project, without
-including exploit details in any public message.
+Please include the affected version, the operating system and Python version, the steps
+to reproduce and the impact. Do not disclose vulnerability details in public issues, pull
+requests, discussions or other public places before a fix or an advisory is published.
 
 ## What RepoAudit Is and Is Not
 

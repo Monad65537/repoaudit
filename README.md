@@ -8,8 +8,8 @@ RepoAudit reads the repository as untrusted, read-only input. It never executes
 repository code, scripts or hooks, never invokes Git, never follows links and never
 accesses the network. It has no third-party runtime dependencies.
 
-> **Status: release candidate for 0.1.0, not yet published.** RepoAudit is not available
-> from PyPI. Install it from a checkout or from a locally built wheel as described below.
+> **Status: 0.1.0 alpha, published on 2026-12-12 as a GitHub pre-release.** Install it from
+> the wheel attached to the [v0.1.0 release](https://github.com/Monad65537/repoaudit/releases/tag/v0.1.0). RepoAudit is not published on PyPI.
 
 ## Use Cases
 
@@ -43,8 +43,20 @@ accesses the network. It has no third-party runtime dependencies.
 
 ## Installation
 
-RepoAudit is not published on PyPI, so `pip install repoaudit` does not install it. Use one
+RepoAudit is not published on PyPI. **Do not run `pip install repoaudit`:** that name on
+PyPI belongs to an unrelated project, so the command installs a different package. Use one
 of the following methods.
+
+From the wheel attached to the [v0.1.0 release](https://github.com/Monad65537/repoaudit/releases/tag/v0.1.0) (Python 3.12 or newer):
+
+```sh
+python -m pip install https://github.com/Monad65537/repoaudit/releases/download/v0.1.0/repoaudit-0.1.0-py3-none-any.whl
+repoaudit --version
+```
+
+The release also provides the sdist and `SHA256SUMS.txt`; to verify a downloaded file
+first, run `sha256sum -c SHA256SUMS.txt` and install the local wheel. Installing into a
+virtual environment is recommended.
 
 From a Git checkout, for development (requires [uv](https://docs.astral.sh/uv/)):
 
@@ -227,20 +239,23 @@ and the security policy is in [SECURITY.md](https://github.com/Monad65537/repoau
 
 The release gates (SPECIFICATION.md, Section 11.4) require the full test suite on three
 operating systems and three Python versions, including mandatory real file-system tests
-on Linux and macOS. Commit `f422ae8` passed all nine configurations in GitHub Actions:
+on Linux and macOS. The released commit `36ebfaf` (tag `v0.1.0`) passed all ten jobs of
+[workflow run 49022470347](https://github.com/Monad65537/repoaudit/actions/runs/49022470347): one Linux job that built the wheel and sdist once, and
+nine verification jobs. Each configuration collected 1,704 tests:
 
 | Runner image | Architecture | Python | Passed | Skipped | Failed |
 |---|---|---|---|---|---|
-| Ubuntu 26.04 | x86_64 | 3.12, 3.13, 3.14 | 1,659 per job | 13 per job | 0 |
-| macOS 26 | arm64 | 3.12, 3.13, 3.14 | 1,657 per job | 15 per job | 0 |
-| Windows Server 2025 | x64 | 3.12, 3.13, 3.14 | 1,652 per job | 20 per job | 0 |
+| Ubuntu 26.04 | x86_64 | 3.12, 3.13, 3.14 | 1,686 per job | 18 per job | 0 |
+| macOS 26 | arm64 | 3.12, 3.13, 3.14 | 1,684 per job | 20 per job | 0 |
+| Windows Server 2025 | x64 | 3.12, 3.13, 3.14 | 1,678 per job | 26 per job | 0 |
 
-Every skip comes from a capability probe (for example, junction tests run only on
+Five skips per job are the installed-distribution tests, which run in their own required
+step instead and passed on all nine jobs (45 of 45 executions) against the released files.
+Every other skip comes from a capability probe (for example, junction tests run only on
 Windows and named-pipe tests only on POSIX). All nine mandatory POSIX descriptor-access
-tests passed on each of the six Linux and macOS jobs. Later commits, including this
-release candidate, are verified only by their own run of the same workflow. Other
-operating systems, architectures, Python implementations and file systems are not
-verified.
+tests passed on each of the six Linux and macOS jobs (54 of 54). Later commits are
+verified only by their own run of the same workflow. Other operating systems,
+architectures, Python implementations and file systems are not verified.
 
 ## Development
 

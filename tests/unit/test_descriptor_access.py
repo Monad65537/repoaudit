@@ -345,3 +345,66 @@ def test_cli_refuses_posix_without_descriptor_primitives(
         "repoaudit: error: unsupported_platform: "
         "this platform does not provide descriptor-relative file access\n"
     )
+
+
+class _DescriptorTable:
+    """Simulated ``/dev/fd``: a listing whose length follows ``os.open``/``os.close``."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, *, tracks: bool) -> None:
+        self.count = 3
+        real_open, real_close, real_listdir = os.open, os.close, os.listdir
+
+        def opening(*args: object, **kwargs: object) -> int:
+            descriptor = real_open(*args, **kwargs)  # type: ignore[arg-type]
+            self.count += 1 if tracks else 0
+            return descriptor
+
+        def closing(descriptor: int) -> None:
+            real_close(descriptor)
+            self.count -= 1 if tracks else 0
+
+        def listing(path: object = ".") -> list[str]:
+            if path == fs_caps.DESCRIPTOR_DIRECTORY:
+                return [str(number) for number in range(self.count)]
+            return real_listdir(path)  # type: ignore[arg-type]
+
+        monkeypatch.setattr(os, "open", opening)
+        monkeypatch.setattr(os, "close", closing)
+        monkeypatch.setattr(os, "listdir", listing)
+
+
+def test_descriptor_count_probe_accepts_a_tracking_listing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Simulated ``/dev/fd`` that follows opens and closes: the probe allows counting."""
+    _DescriptorTable(monkeypatch, tracks=True)
+    assert fs_caps.descriptor_count_skip_reason(tmp_path) is None
+    assert list(tmp_path.iterdir()) == []  # the probe removes its scratch directory
+
+
+def test_descriptor_count_probe_rejects_a_static_listing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Simulated ``/dev/fd`` that lists but does not follow opens: counting would prove
+    nothing, so the probe reports a reason (a mandatory POSIX test would then fail RG-1)."""
+    _DescriptorTable(monkeypatch, tracks=False)
+    assert fs_caps.descriptor_count_skip_reason(tmp_path) == (
+        "/dev/fd does not track this process's open descriptors"
+    )
+
+
+def test_descriptor_count_probe_rejects_an_unlistable_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Simulated: ``/dev/fd`` cannot be listed."""
+    real_listdir = os.listdir
+
+    def denying(path: object = ".") -> list[str]:
+        if path == fs_caps.DESCRIPTOR_DIRECTORY:
+            raise FileNotFoundError(errno.ENOENT, "absent")
+        return real_listdir(path)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(os, "listdir", denying)
+    assert fs_caps.descriptor_count_skip_reason(tmp_path) == (
+        "/dev/fd cannot be listed to count open descriptors (FileNotFoundError)"
+    )

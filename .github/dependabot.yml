@@ -1,0 +1,22 @@
+# Dependency update automation (Phase 5 scope item 3; SPECIFICATION.md SEC-005).
+# Updates arrive as pull requests for review; each pull request runs the CI workflow.
+# Not covered here (update deliberately): the uv version pinned in ci.yml and the
+# hash-pinned build backend in .github/build-constraints.txt.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 2
+    groups:
+      github-actions:
+        patterns: ["*"]
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 2
+    groups:
+      development-tools:
+        patterns: ["*"]

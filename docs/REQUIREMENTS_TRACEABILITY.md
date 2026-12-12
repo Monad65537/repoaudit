@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Version | 0.1.0 |
-| Baseline | `SPECIFICATION.md` (change record through Phase 5B.1, Appendix D) |
+| Baseline | `SPECIFICATION.md` (change record through Phase 5C, Appendix D.7) |
 | Test catalog | `docs/IMPLEMENTATION_PLAN.md`, Section 8 |
 
 This matrix maps every product requirement from the project brief to the specification
@@ -72,18 +72,18 @@ brief, **B-P3** Phase 3 brief, **B-P4** Phase 4 brief.
 | REQ-Q06 | Tests for directory exclusions | B-TEST | 5.3 | `tests/unit/test_exclusions.py` | T-SCN-002, T-SCN-003, T-SCN-004 |
 | REQ-Q07 | Tests for symlink and junction safety | B-TEST | 5.2, 5.4 | `tests/unit/test_links.py` | T-LNK-001, T-LNK-002, T-LNK-003, T-LNK-004, T-LNK-005, T-LNK-006, T-LNK-007, T-SAF-006 |
 | REQ-Q08 | Tests for resource limits | B-TEST | 5.7 | `tests/unit/test_scanner.py`, `test_analysis.py` | T-SCN-005, T-SCN-006, T-SCN-007, T-RD-001, T-RD-002, T-ACC-007, T-SCN-016, T-RD-016 |
-| REQ-Q09 | Tests for secret redaction | B-TEST | 10 | `tests/acceptance/test_safety.py` | T-SEC-003, T-SEC-006, T-SAF-008 |
+| REQ-Q09 | Tests for secret redaction | B-TEST | 10 | `tests/acceptance/test_safety.py`, `tests/unit/test_secrets.py` | T-SEC-003, T-SEC-006, T-SEC-007, T-SAF-008 |
 | REQ-Q10 | Tests for report serialization | B-TEST | 9 | `tests/reporting/` | T-RPT-001, T-RPT-002, T-RPT-003, T-RPT-004, T-RPT-009, T-RPT-011 |
 | REQ-Q11 | Tests for CLI behavior and exit codes | B-TEST | 8 | `tests/cli/` | T-CLI-001, T-CLI-002, T-CLI-003, T-CLI-007, T-CLI-008, T-CLI-012, T-CLI-013, T-CLI-014, T-ERR-001 |
 | REQ-Q12 | Tests for threshold boundary conditions | B-TEST | 6.5 | `tests/cli/test_exit_codes.py` | T-CLI-009, T-CLI-010, T-CLI-011, T-THR-001 |
 | REQ-Q13 | Tests for cross-platform behavior | B-TEST | 11.3 | `.github/workflows/ci.yml`, `tests/acceptance/test_portability.py` | T-XPL-001, T-XPL-002, T-XPL-003, T-XPL-004, T-XPL-005, T-RD-009, T-LNK-003 |
-| REQ-Q14 | Package installation and CLI smoke tests | B-TEST | 2 (TC-4, TC-8) | `tests/packaging/` | T-PKG-001, T-PKG-002 |
+| REQ-Q14 | Package installation and CLI smoke tests | B-TEST | 2 (TC-4, TC-8), 11.5 | `tests/packaging/`, `.github/build-constraints.txt`, build job of `.github/workflows/ci.yml` (Phase 5C) | T-PKG-001, T-PKG-002, T-XPL-004 |
 | REQ-Q15 | Independent, manually calculated expected scores for acceptance fixtures | B-TEST | Plan 9 | `tests/acceptance/test_fixtures.py` | T-ACC-001, T-ACC-002, T-ACC-003, T-ACC-004, T-ACC-005 |
 | REQ-D01 | Immutable domain models; invalid states impossible or rejected at construction | B-P1 | 4.3, 6.2 | `models.py`, `limits.py`, `paths.py` | T-MOD-001, T-MOD-002, T-LIM-001, T-PTH-001, T-MOD-003 |
 | REQ-D02 | Stable operational error codes | B-P1 | 8.4 | `errors.py` | T-ERR-001, T-CLI-007, T-CLI-009 |
 | REQ-D03 | Rule metadata defines ID, category, title, weight, description, evidence requirements, recommendation and prerequisite | B-P1 | 4.3, 7.2, 7.4 | `rules/catalog.py` | T-CAT-007, T-CAT-006, T-DOC-002 |
 | REQ-D04 | History of the development stub and its replacement by real scan execution in Phase 4 | B-P1, B-P4 | 8.6, Appendix D.4 | `cli.py` | T-CLI-014 |
-| REQ-D05 | Specification, plan and traceability remain mutually consistent | B-P1 | Appendix D | documents | T-DOC-001, T-DOC-002, T-CAT-006 |
+| REQ-D05 | Specification, plan and traceability remain mutually consistent | B-P1 | Appendix D | documents, `docs/RULES.md` | T-DOC-001, T-DOC-002, T-DOC-003, T-CAT-006 |
 | REQ-P01 | Scanner limits constrain the work performed, not only retained entries; huge directories are handled by a documented deterministic all-or-nothing strategy | B-P2 | 5.7 | `scanner.py` (`_list`) | T-SCN-006, T-SCN-007, T-SCN-016 |
 | REQ-P02 | Entries are classified from `lstat`; links, junctions and reparse points are checked before directory and file types; offline and unsupported reparse entries are gaps | B-P2 | 5.2 | `scanner.py` (`classify`) | T-LNK-003, T-LNK-005, T-SCN-010, T-SCN-011 |
 | REQ-P03 | The reader revalidates ancestors and the file before opening, checks the descriptor identity, reads in bounded chunks and detects changes during the read | B-P2 | 5.4 | `reader.py` | T-LNK-006, T-RD-012, T-RD-015 |
@@ -95,7 +95,7 @@ brief, **B-P3** Phase 3 brief, **B-P4** Phase 4 brief.
 | REQ-E03 | Reject invalid evaluator registrations or results and report canonical rule order and conservative score bounds | B-P3 | 6.3-6.6 | `engine.py`, `scoring.py`, `audit.py` | T-ENG-001, T-ENG-002, T-ENG-003, T-SCO-002, T-SCO-003, T-ACC-005 |
 | REQ-E04 | Freeze active finding codes and enforce stable metadata and exact truncation counts | B-P3 | 5.7, 9.5, 10, Appendix C | `rules/finding_codes.py`, `rules/base.py`, `secrets.py` | T-CAT-009, T-ENG-004, T-SEC-006 |
 | REQ-E05 | Audit outcomes contain report-facing metadata without content or absolute roots. Filenames remain visible in escaped form | B-P3 | 4.3, 5.9, 10, 12 (L16) | `audit.py`, `paths.py`, `facts/manifests.py` | T-PTH-003, T-SEC-006, T-SAF-008, T-RPT-005, T-RPT-006 |
-| REQ-E06 | POSIX descriptor-relative traversal and read protections and a verified three-platform matrix are mandatory before release. Windows race limitations remain documented | B-P3 | 11.4, 12 (L9, L14) | `scanner.py`, `reader.py` (Phase 5A); `.github/workflows/ci.yml`, `.github/scripts/ci_evidence.py` (Phase 5B.1) | T-XPL-001, T-XPL-004, T-XPL-005, T-RG-001, T-RG-002 |
+| REQ-E06 | POSIX descriptor-relative traversal and read protections and a verified three-platform matrix are mandatory before release. Windows race limitations remain documented | B-P3 | 11.4, 12 (L9, L14) | `scanner.py`, `reader.py` (Phase 5A); `.github/workflows/ci.yml`, `.github/scripts/ci_evidence.py` (Phase 5B.1); verified by run 48995572010 on commit `f422ae8` (Phase 5B.2) | T-XPL-001, T-XPL-004, T-XPL-005, T-RG-001, T-RG-002 |
 | REQ-R01 | Validate once before audit dispatch and render one requested format through an allowlisted public model | B-P4 | 4, 8.1, 9.1-9.2 | `cli.py`, `reporting/serialize.py` | T-CLI-003, T-CLI-014, T-RPT-001, T-SAF-008 |
 | REQ-R02 | Preserve threshold and operational error precedence after delivering complete or incomplete reports | B-P4 | 6.4-6.5, 8.2-8.4 | `cli.py`, `threshold.py`, `report_output.py` | T-CLI-010, T-CLI-011, T-CLI-012, T-CLI-013, T-CLI-015 |
 | REQ-R03 | Compare all 15 fixture-format outputs both byte-for-byte and against independent rule and score expectations | B-P4 | 9, Plan 9 | `tests/reporting/test_golden.py`, `.gitattributes` | T-RPT-002, T-RPT-003, T-RPT-004, T-DET-001 |
@@ -163,4 +163,4 @@ are verified by review at each phase gate, not by automated tests.
 | PROC-02 | No commits, tags, releases, remote repositories or pushes without explicit approval | `git status` and `git log` at each phase gate |
 | PROC-03 | No AI co-author attribution | Review of any commit the maintainer requests |
 | PROC-04 | Professional English documentation | Review |
-| PROC-05 | Specification, plan and traceability kept consistent with code | T-CAT-006, T-DOC-001, T-DOC-002 and review at each phase gate |
+| PROC-05 | Specification, plan and traceability kept consistent with code | T-CAT-006, T-DOC-001, T-DOC-002, T-DOC-003 and review at each phase gate |

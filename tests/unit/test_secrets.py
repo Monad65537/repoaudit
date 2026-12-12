@@ -1,5 +1,8 @@
 """Secret detection (SPECIFICATION.md Section 10). All synthetic values are assembled at run
-time by ``helpers.secrets_factory``; none is a real credential."""
+time by ``helpers.secrets_factory`` or from fragments; none is a real credential. Every
+parametrized case has an explicit descriptive ID, so no synthetic value appears in a test
+ID, a JUnit report or CI output (checked by ``test_no_test_id_contains_a_secret_like_value``).
+"""
 
 import pickle
 import re
@@ -53,32 +56,32 @@ def test_each_pattern_detects_a_synthesized_example(pattern_id: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "AK" + "IA" + "Q" * 15,  # too short
-        "AK" + "IB" + "Q" * 16,  # wrong prefix
-        "X" + "AK" + "IA" + "Q" * 16,  # embedded: preceded by an identifier character
-        "AK" + "IA" + "Q" * 17,  # embedded: followed by an identifier character
-        "ak" + "ia" + "q" * 16,  # patterns are case-sensitive
-        "gh" + "p_" + "a" * 35,
-        "gh" + "x_" + "a" * 36,
-        "my_" + "gh" + "p_" + "a" * 36,
-        "gh" + "p_" + "a" * 36 + "_x",
-        "github" + "_pat_" + "a" * 79,
-        "gl" + "pat-" + "a" * 19,
-        "xo" + "xz-" + "a" * 20,
-        "axo" + "xb-" + "a" * 20,
-        "sk" + "_test_" + "a" * 24,
-        "sk" + "_live_" + "a" * 19,
-        "AI" + "za" + "a" * 34,
-        "AI" + "za" + "a" * 36,
-        "np" + "m_" + "a" * 35,
-        "pypi-" + "AgEIcHlwaS5vcmc" + "a" * 49,
-        "sk-" + "ant-" + "a" * 31,
-        "sk-" + "a" * 40,
-        "sk-" + "user-" + "a" * 30,
-        "-" * 5 + "BEGIN PUBLIC KEY" + "-" * 5,
-        "-" * 5 + "BEGIN CERTIFICATE" + "-" * 5,
-        "-" * 5 + "BEGIN RSA PRIVATE KEY" + "-" * 4,
-        "",
+        pytest.param("AK" + "IA" + "Q" * 15, id="aws-too-short"),
+        pytest.param("AK" + "IB" + "Q" * 16, id="aws-wrong-prefix"),
+        pytest.param("X" + "AK" + "IA" + "Q" * 16, id="aws-preceded-by-identifier"),
+        pytest.param("AK" + "IA" + "Q" * 17, id="aws-followed-by-identifier"),
+        pytest.param("ak" + "ia" + "q" * 16, id="aws-lowercase"),
+        pytest.param("gh" + "p_" + "a" * 35, id="github-classic-too-short"),
+        pytest.param("gh" + "x_" + "a" * 36, id="github-classic-unknown-type"),
+        pytest.param("my_" + "gh" + "p_" + "a" * 36, id="github-classic-preceded-by-identifier"),
+        pytest.param("gh" + "p_" + "a" * 36 + "_x", id="github-classic-followed-by-identifier"),
+        pytest.param("github" + "_pat_" + "a" * 79, id="github-fine-grained-too-short"),
+        pytest.param("gl" + "pat-" + "a" * 19, id="gitlab-too-short"),
+        pytest.param("xo" + "xz-" + "a" * 20, id="slack-unknown-type"),
+        pytest.param("axo" + "xb-" + "a" * 20, id="slack-preceded-by-identifier"),
+        pytest.param("sk" + "_test_" + "a" * 24, id="stripe-test-key"),
+        pytest.param("sk" + "_live_" + "a" * 19, id="stripe-live-too-short"),
+        pytest.param("AI" + "za" + "a" * 34, id="google-too-short"),
+        pytest.param("AI" + "za" + "a" * 36, id="google-too-long"),
+        pytest.param("np" + "m_" + "a" * 35, id="npm-too-short"),
+        pytest.param("pypi-" + "AgEIcHlwaS5vcmc" + "a" * 49, id="pypi-too-short"),
+        pytest.param("sk-" + "ant-" + "a" * 31, id="anthropic-too-short"),
+        pytest.param("sk-" + "a" * 40, id="openai-legacy-shape"),
+        pytest.param("sk-" + "user-" + "a" * 30, id="openai-unknown-prefix"),
+        pytest.param("-" * 5 + "BEGIN PUBLIC KEY" + "-" * 5, id="pem-public-key"),
+        pytest.param("-" * 5 + "BEGIN CERTIFICATE" + "-" * 5, id="pem-certificate"),
+        pytest.param("-" * 5 + "BEGIN RSA PRIVATE KEY" + "-" * 4, id="pem-short-dashes"),
+        pytest.param("", id="empty"),
     ],
 )
 def test_near_misses_do_not_match(text: str) -> None:
@@ -97,17 +100,17 @@ def test_aws_example_placeholders_are_allowlisted() -> None:
 @pytest.mark.parametrize(
     "unit",
     [
-        "A",
-        "AK" + "IA",
-        "gh" + "p_" + "a" * 300,
-        "github" + "_pat_" + "a" * 300 + " ",
-        "xo" + "xb-",
-        "AI" + "za",
-        "pypi-" + "AgEIcHlwaS5vcmc",
-        "sk-" + "ant-" + "-" * 40,
-        "-" * 5 + "BEGIN ",
-        " " * 64,
-        "\n",
+        pytest.param("A", id="letter"),
+        pytest.param("AK" + "IA", id="aws-prefix"),
+        pytest.param("gh" + "p_" + "a" * 300, id="github-classic-overlong"),
+        pytest.param("github" + "_pat_" + "a" * 300 + " ", id="github-fine-grained-overlong"),
+        pytest.param("xo" + "xb-", id="slack-prefix"),
+        pytest.param("AI" + "za", id="google-prefix"),
+        pytest.param("pypi-" + "AgEIcHlwaS5vcmc", id="pypi-prefix"),
+        pytest.param("sk-" + "ant-" + "-" * 40, id="anthropic-dashes"),
+        pytest.param("-" * 5 + "BEGIN ", id="pem-prefix"),
+        pytest.param(" " * 64, id="spaces"),
+        pytest.param("\n", id="newlines"),
     ],
 )
 def test_pathological_inputs_are_linear(unit: str) -> None:
@@ -227,9 +230,15 @@ def test_malformed_candidates_are_ignored() -> None:
 @pytest.mark.parametrize(
     ("encoding", "data"),
     [
-        (Encoding.UTF_16, ("a\n" + aws_access_key_id()).encode("utf-16")),
-        (Encoding.UTF_8_SIG, ("a\n" + aws_access_key_id()).encode("utf-8-sig")),
-        (Encoding.UNSUPPORTED, b"\xff\xfe\xfa\n" + aws_access_key_id().encode()),
+        pytest.param(Encoding.UTF_16, ("a\n" + aws_access_key_id()).encode("utf-16"), id="utf-16"),
+        pytest.param(
+            Encoding.UTF_8_SIG, ("a\n" + aws_access_key_id()).encode("utf-8-sig"), id="utf-8-sig"
+        ),
+        pytest.param(
+            Encoding.UNSUPPORTED,
+            b"\xff\xfe\xfa\n" + aws_access_key_id().encode(),
+            id="unsupported-encoding",
+        ),
     ],
 )
 def test_unusual_encodings_are_scanned(encoding: Encoding, data: bytes) -> None:
@@ -256,3 +265,22 @@ def test_secret_hit_validation() -> None:
     with pytest.raises(ValueError, match="line"):
         SecretHit("npm-token", 0)
     assert repr(secrets.PATTERNS[0]) == "SecretPattern('aws-access-key-id')"
+
+
+# Secret-shaped prefixes followed by an identifier-like tail: stricter than the production
+# patterns, so near misses and partial values are caught as well.
+_SECRET_SHAPED_ID = re.compile(
+    r"(gh[pousr]_|github_pat_|AKIA|ASIA|xox[a-z]-|sk-ant-|sk_(?:live|test)_|AIza|glpat-|npm_"
+    r"|pypi-AgEI)[A-Za-z0-9_-]{8}|BEGIN [A-Z ]{0,40}KEY"
+)
+
+
+@pytest.mark.trace("T-SEC-007")
+def test_no_test_id_contains_a_secret_like_value(request: pytest.FixtureRequest) -> None:
+    """Real: every test ID collected in this session (the whole suite in a full run) is
+    free of secret-shaped text, so JUnit reports and CI output never carry one."""
+    node_ids = [item.nodeid for item in request.session.items]
+    assert request.node.nodeid in node_ids
+    for node_id in node_ids:
+        assert not any(p.expression.search(node_id.encode()) for p in secrets.PATTERNS), node_id
+        assert _SECRET_SHAPED_ID.search(node_id) is None, node_id

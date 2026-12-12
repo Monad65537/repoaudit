@@ -1,0 +1,235 @@
+# RepoAudit 0.1.0 Release Audit
+
+| Field | Value |
+|---|---|
+| Product | RepoAudit 0.1.0 |
+| Specification | `SPECIFICATION.md`, version 0.1.0, report schema 1.0, change record through Appendix D.7 |
+| Verified baseline commit | `f422ae831c33dccab880c39453a4d9ef513e5efd` (CI run 48995572010) |
+| Release candidate | The commit that adds this document (Phase 5C). Its identity is recorded outside this file, because a file cannot contain the hash of the commit that adds it. |
+| Candidate CI status | **Not yet run.** The candidate is verified only by its own successful nine-job run. |
+| Publication status | Not published. No tag, GitHub release or package-index upload exists. |
+
+This document summarizes the evidence for releasing 0.1.0. It distinguishes the
+historical, verified baseline commit from the release candidate. Statements about the
+candidate are local verification only, until its CI run succeeds.
+
+## 1. Product Scope
+
+RepoAudit is a deterministic, offline Python command-line tool that statically audits the
+hygiene of a local directory against 34 documented rules in six categories (20, 15, 20,
+15, 20 and 10 points; 100 in total) and reports the result as text, JSON (schema 1.0) or
+Markdown. It reports a lower score, an upper bound that adds inconclusive rules, and
+whether the scan was complete. It exits with 0, 1 (below `--fail-under`) or 2 (invalid
+input or operational failure).
+
+Out of scope: executing or building the repository, Git history, network lookups,
+vulnerability scanning, sandboxing and automatic fixes.
+
+## 2. Accepted Correctness Invariants
+
+The following hold for the release and are enforced by tests (SPECIFICATION.md and
+AGENTS.md):
+
+- Runtime uses the Python standard library only; the package declares no dependencies.
+- No code from the scanned repository is executed; `src/` contains no process creation,
+  `eval`/`exec`, dynamic import of scanned paths, serialization modules or `ctypes`, and
+  no network module (T-SAF-004, forbidden-import checks).
+- The scanned repository is never modified, and reports cannot be written inside it.
+- Links, junctions and other name-surrogate reparse points are recorded and never
+  followed; offline and cloud-placeholder files are never opened.
+- All traversal and reads are bounded by documented limits.
+- Reports are deterministic: no timestamps, absolute paths, host or user names, and byte-
+  identical output for identical inputs regardless of hash seed, locale, console encoding,
+  creation order and timestamps (T-DET-001 to T-DET-004).
+- Evidence honesty: missing evidence yields `inconclusive`, never `pass`; there is no
+  credit for empty subject sets; the threshold applies to the lower score.
+- Secret matches record only the pattern ID and line number; values are never stored,
+  logged or printed.
+- Every coverage-affecting error is recorded as a skip or diagnostic; unexpected
+  exceptions exit with code 2.
+- Repository-derived strings are escaped for each output format.
+
+Frozen for 0.1.0: the 34 rule IDs and weights, the six category maxima, the 100-point
+total, the 13 secret patterns, the finding codes, the resource limits, the CLI contract
+and the five acceptance-fixture scores (0, 22, 100, 45, and 90 with upper bound 100).
+
+## 3. Verification Methodology
+
+- **Unit, rule and acceptance tests.** Every rule has pass, fail and, where reachable,
+  inconclusive tests. Five acceptance repositories have manually calculated scores with a
+  per-rule justification. Fifteen golden reports are compared byte for byte.
+- **Independent schema validation.** JSON reports are validated with a standard-library
+  validator and with the development-only `jsonschema` Draft 2020-12 validator.
+- **Real and simulated tests.** File-system capabilities (links, junctions, named pipes,
+  permission denial, unusual names, descriptor-relative access) are detected by probes
+  that perform the real operation; a test skips only when the probe fails. Races and
+  unavailable primitives are simulated by narrowly scoped helpers. Each test states
+  whether it is real or simulated.
+- **Cross-platform CI.** `.github/workflows/ci.yml` runs the full suite on three operating
+  systems and three Python versions. On Linux and macOS a separate gate requires every one
+  of the nine real POSIX descriptor-access tests (T-RG-001) to run exactly once and pass,
+  using only a fresh, internally consistent JUnit report (T-XPL-005).
+- **Packaging.** The distributions are built once and tested on every configuration
+  (Section 7).
+- **Self-audit.** RepoAudit audits its own repository without secret findings
+  (T-ACC-006).
+
+## 4. Cross-Platform Verification Evidence
+
+Baseline commit `f422ae831c33dccab880c39453a4d9ef513e5efd`, workflow run 48995572010
+(push event, attempt 1), all nine jobs successful:
+
+| Runner image (version) | OS | Architecture | CPython | Passed | Skipped | Failed |
+|---|---|---|---|---|---|---|
+| ubuntu-26.04 (20261129.15.1) | Ubuntu 26.04.1 | x86_64 | 3.12.15, 3.13.16, 3.14.8 | 1,659 per job | 13 | 0 |
+| macos-26-arm64 (20261207.0551.1) | macOS 26.7.3 | arm64 | 3.12.15, 3.13.16, 3.14.8 | 1,657 per job | 15 | 0 |
+| windows-2025-vs2026 (20261207.335.1) | Windows Server 2025 (10.0.26100) | x64 | 3.12.15, 3.13.16, 3.14.8 | 1,652 per job | 20 | 0 |
+
+- Mandatory POSIX verification: 9 tests on 6 configurations, 54 executions, 54 passed,
+  0 skipped. Descriptor-relative mode was recorded as active on every Linux and macOS job.
+- Acceptance fixtures (five scores), 15 golden reports, schema validation and the CLI
+  smoke tests (all three formats) passed on every job. The self-audit scored 94 of 94.
+- Capability skips. Linux: 10 junction, 2 offline-attribute, 1 case-sensitivity. macOS:
+  10 junction, 2 offline-attribute, 1 case-insensitivity, 1 Unicode normalization, 1
+  invalid-UTF-8 name. Windows: 9 descriptor-relative primitives, 2 named pipes, 3
+  permission denial (administrator or ACL semantics), 5 names that NTFS rejects or does
+  not preserve, 1 case-insensitivity.
+- An earlier run (48994370087, commit `f0e3638`) failed on the six POSIX jobs because of
+  a defect in one test, which reused a reader that had already read every file. The test-only
+  correction (3 added lines) is the change between the two commits.
+
+Release gates (SPECIFICATION.md 11.4): RG-1 and RG-2 are verified for the baseline commit
+and that matrix. RG-3 (documented Windows residual races) is retained. The release
+candidate changes tests, CI, packaging metadata and documentation, but no runtime code. It
+still needs its own successful run.
+
+Not verified: other operating systems and versions, other architectures (for example
+Linux arm64, macOS x86_64 or Windows arm64), Python implementations other than CPython,
+Python versions other than 3.12 to 3.14, and file systems other than those of the runner
+images.
+
+## 5. Filesystem Safety Guarantees and Limitations
+
+Guarantees, as tested:
+
+- On Linux and macOS, traversal and reads are descriptor-relative from a verified root
+  descriptor, with `O_NOFOLLOW` (and `O_DIRECTORY` for directories) on every component and
+  identity checks; at most four descriptors are open at once. A replaced ancestor, a
+  substituted link or FIFO, and a permission change after listing are refused or recorded.
+- On Windows, traversal and reads are path-based with `lstat` identity revalidation.
+- A POSIX platform without the required primitives is refused (exit 2) rather than scanned
+  with weaker access.
+
+Limitations (SPECIFICATION.md Section 12):
+
+- On Windows, a file or ancestor directory swapped for a link exactly at open time cannot
+  be fully excluded; identity, size and time checks reduce but do not eliminate this race
+  (L9, L14). External report output has a comparable residual race (L17).
+- Traversal is not atomic; changes that are reverted between checks, or that preserve
+  identity, size and modification time, are not detected (L14).
+- Auditing a tree that an adversary modifies concurrently is outside the supported use.
+
+The verification is finite: it covers the listed systems, interpreters and test cases.
+RepoAudit does not claim race-free operation or sandbox-grade isolation.
+
+## 6. Privacy Limitations
+
+- Matched secret values are never stored or printed; findings contain the pattern ID,
+  path and line only.
+- File and directory names appear in reports in escaped form and are not redacted; a
+  secret embedded in a name is disclosed (L16).
+- Finding locations and counts (for example the number of README characters) are
+  disclosed by design.
+- Reports contain no absolute paths, host or user names and no timestamps.
+
+## 7. Packaging Verification
+
+- **Metadata.** Distribution and import name `repoaudit`; version 0.1.0 (defined once in
+  `repoaudit/__init__.py`); `Requires-Python >=3.12`; PEP 639 license expression `MIT`
+  with `LICENSE` (Copyright (c) 2026 Monad); console entry point
+  `repoaudit = repoaudit.cli:main`; `py.typed`; no `Requires-Dist`. The development tools
+  (pytest, Ruff, jsonschema) are a PEP 735 dependency group and never runtime
+  requirements. The classifiers name only the verified operating systems and CPython
+  3.12, 3.13 and 3.14.
+- **Build.** `uv build --build-constraints .github/build-constraints.txt --require-hashes`
+  builds the sdist in an isolated environment with setuptools 84.2.1, pinned by version
+  and hash, and builds the wheel from the sdist. In CI a single Linux job builds both with
+  `SOURCE_DATE_EPOCH` set to the commit time and uploads them.
+- **Checks on every configuration (T-PKG-001, T-PKG-002).** The checks cover:
+  - exact archive contents, core metadata, `RECORD` hashes and the entry point;
+  - no secret-pattern match and no build-machine path in any member;
+  - installation of the wheel into a fresh virtual environment without development tools;
+  - running the installed console script and module from outside the source tree.
+
+  The run itself covers version, help, all three formats, exit codes 0, 1 and 2, and
+  `--output`. The build job also installs the sdist into a fresh environment.
+- **Release-candidate local verification (Windows, CPython 3.12.10, 3.13.16 and
+  3.14.7).** On each version:
+  - The packaging tests passed (5 of 5).
+  - The sdist installed and ran correctly in an environment that contained only
+    `repoaudit`.
+  - `twine check --strict` and `check-wheel-contents` passed, run in isolated tool
+    environments that are not project dependencies.
+  - `packaging.metadata` validation passed.
+
+  The release artifacts are the files built by the candidate's CI build job on Linux. Their
+  names, sizes and SHA-256 hashes are recorded when that run succeeds. Local Windows builds
+  differ in metadata line endings.
+- **Reproducibility.**
+  - The source inputs are reproducible: the committed tree and the hash-pinned backend.
+  - The wheel is byte-for-byte reproducible with the same `SOURCE_DATE_EPOCH` on the same
+    platform: two such builds produced identical files.
+  - The sdist is reproducible in its member names, order, modes and contents only. Not
+    byte-for-byte: setuptools 84.2.1 writes the build time into the gzip header and into
+    14 generated members, and other members carry the checkout's modification times.
+  - setuptools writes metadata files with CRLF line endings on Windows. Builds on
+    different operating systems therefore differ in those files.
+
+## 8. Dependency Policy
+
+- Runtime: none. `[project].dependencies` is empty; adding one requires maintainer
+  approval.
+- Development: pytest, Ruff and jsonschema, locked in `uv.lock`, installed with
+  `uv sync --locked`.
+- Build: setuptools, pinned by version and hash in `.github/build-constraints.txt` for
+  release builds.
+- CI: every action pinned to a full commit SHA with its release; uv pinned to 0.13.1 with
+  checksum verification; read-only token permissions; no credentials; no publishing
+  step.
+- Updates: `.github/dependabot.yml` proposes monthly, grouped updates for GitHub Actions
+  and the uv lockfile as pull requests for review. The uv version in the workflow and the
+  build backend pin are updated deliberately.
+
+## 9. Known Heuristic Limitations
+
+- Keyword and line-pattern rules can be satisfied by superficial content and can miss
+  unconventional setups (L1, L4, L6).
+- The secret detector covers 13 patterns in the working tree, not Git history (L2, L3).
+- CI-005 credits any build or release pattern, including `actions/upload-artifact` used
+  only for test results (L18). RepoAudit's own workflow also builds distributions, so its
+  CI-005 pass does not depend on this heuristic.
+- Self-audit of the candidate: 96 of 96, complete; SEC-002 passes. The score is 2 points
+  higher than the baseline's 94 because `.github/dependabot.yml` satisfies SEC-005. The
+  rules that still fail are TST-005 (coverage measurement), MNT-003 (pre-commit hooks) and
+  MNT-006 (static type checker). They reflect tooling the project does not use, and the
+  project was not changed only to raise its own score.
+
+## 10. Remaining Publication Requirements (Phase 6)
+
+Each step requires explicit maintainer approval:
+
+1. Push the release-candidate commit and confirm that all nine jobs succeed, including
+   the mandatory POSIX gate and the installed-distribution tests on every configuration.
+   Record the run ID, the artifact names, sizes and SHA-256 hashes.
+2. Review the candidate's CI evidence. Rename the `Unreleased` changelog section to
+   `0.1.0` with the release date. Update the README status note and SECURITY.md. These
+   documentation changes need their own CI run.
+3. Make the repository public. Then enable GitHub private vulnerability reporting in
+   Settings, under Advanced Security, "Private vulnerability reporting". GitHub offers it
+   only for public repositories. Replace the "not active yet" statement in SECURITY.md
+   with the link to the repository's security advisories page.
+4. Create the signed or annotated tag `v0.1.0` on the verified commit, and a GitHub
+   release with the CI-built distributions and their SHA-256 hashes.
+5. Optionally upload the same CI-built files to PyPI. Use trusted publishing or a scoped
+   token that is never committed. Verify the upload with a clean install from the index.
+   Only after that upload succeeds may the README document `pip install repoaudit`.

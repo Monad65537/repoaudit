@@ -52,7 +52,7 @@ def test_triggers() -> None:
 
 def test_permissions_are_read_only() -> None:
     permissions = re.findall(r"(?m)^\s*permissions:\n\s+(\S.*)$", WORKFLOW)
-    assert permissions == ["contents: read", "contents: read"]
+    assert permissions == ["contents: read"] * 3  # workflow, build job, verify job
     assert ": write" not in WORKFLOW
     assert "secrets." not in WORKFLOW
 
@@ -102,15 +102,17 @@ def test_junit_reports_are_fresh_and_the_posix_gate_always_runs() -> None:
     """Each report is deleted before its pytest run and checked against a time recorded
     before that run (T-XPL-005); the POSIX gate runs even when pytest fails."""
     blocks = [block for block in _run_blocks() if "--junitxml" in block]
-    assert len(blocks) == 2
+    assert len(blocks) == 3  # full suite, POSIX gate, installed distributions
     for block in blocks:
         assert block.index("rm -f ") < block.index("date +%s") < block.index("pytest ")
     gates = [block for block in _run_blocks() if "ci_evidence.py junit" in block]
-    assert len(gates) == 2
+    assert len(gates) == 3
     assert all("--not-before" in block for block in gates)
     posix = next(block for block in gates if "--require-posix" in block)
-    assert "|| status=$?" in posix
-    assert posix.rstrip().endswith('exit "${status}"')
+    packaging = next(block for block in gates if "junit packaging" in block)
+    for gate in (posix, packaging):
+        assert "|| status=$?" in gate
+        assert gate.rstrip().endswith('exit "${status}"')
     required = next(
         node.value
         for node in ast.walk(ast.parse(EVIDENCE.read_text(encoding="utf-8")))
@@ -127,7 +129,46 @@ def test_junit_reports_are_fresh_and_the_posix_gate_always_runs() -> None:
     assert len(names) == 9
 
 
-def test_artifacts_are_limited_to_the_evidence_directory() -> None:
+def test_artifacts_are_limited_to_the_distributions_and_the_evidence() -> None:
     paths = re.findall(r"(?m)^\s+path: (.+)$", WORKFLOW)
-    assert paths == ["${{ runner.temp }}/repoaudit-evidence/"]
-    assert "retention-days: 30" in WORKFLOW
+    assert paths == [
+        "${{ runner.temp }}/dist/",  # upload: the sdist and the wheel only
+        "${{ runner.temp }}/dist",  # download into the verify job
+        "${{ runner.temp }}/repoaudit-evidence/",
+    ]
+    assert WORKFLOW.count("retention-days: 30") == 2
+    assert "digest-mismatch: error" in WORKFLOW
+
+
+def test_distributions_are_built_once_and_tested_on_every_configuration() -> None:
+    """The build job builds the sdist and the wheel once with the hash-pinned backend;
+    every matrix job depends on it and must run T-PKG-001 and T-PKG-002 on those files."""
+    builds = [block for block in _run_blocks() if "uv build" in block]
+    assert len(builds) == 1
+    assert "--build-constraints .github/build-constraints.txt" in builds[0]
+    assert "--require-hashes" in builds[0]
+    assert "SOURCE_DATE_EPOCH" in builds[0]
+    assert re.search(
+        r"(?m)^  build:\n    name: Build distributions\n    runs-on: ubuntu-", WORKFLOW
+    )
+    assert re.search(r"(?m)^  verify:\n(?:    .*\n)*?    needs: build\n", WORKFLOW)
+    assert 'REPOAUDIT_REQUIRE_DIST: "1"' in WORKFLOW
+    constraints = (REPO_ROOT / ".github" / "build-constraints.txt").read_text(encoding="utf-8")
+    requirements = [line for line in constraints.splitlines() if re.match(r"^[A-Za-z]", line)]
+    assert len(requirements) == 1
+    assert re.fullmatch(r"setuptools==\d+\.\d+\.\d+ \\", requirements[0])
+    assert len(re.findall(r"--hash=sha256:[0-9a-f]{64}", constraints)) >= 1
+
+
+def test_nothing_is_published_or_deployed() -> None:
+    for forbidden in (
+        "uv publish",
+        "twine upload",
+        "gh-action-pypi-publish",
+        "id-token",
+        "gh release",
+        "action-gh-release",
+        "secrets.",
+        "environment:",
+    ):
+        assert forbidden not in WORKFLOW, forbidden

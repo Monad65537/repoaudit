@@ -204,6 +204,35 @@ def name_skip_reason(base: Path, name: str) -> str | None:
     return None
 
 
+DESCRIPTOR_DIRECTORY = "/dev/fd"
+
+
+def descriptor_count_skip_reason(base: Path) -> str | None:
+    """Whether listing ``/dev/fd`` counts this process's open descriptors: one more while a
+    probe file is open, the same number again once it is closed."""
+    try:
+        before = len(os.listdir(DESCRIPTOR_DIRECTORY))
+    except OSError as error:
+        return (
+            f"{DESCRIPTOR_DIRECTORY} cannot be listed to count open descriptors "
+            f"({type(error).__name__})"
+        )
+    scratch = _scratch(base, "descriptor-count")
+    try:
+        (scratch / "probe").write_bytes(b"x")
+        descriptor = os.open(scratch / "probe", os.O_RDONLY)
+        try:
+            during = len(os.listdir(DESCRIPTOR_DIRECTORY))
+        finally:
+            os.close(descriptor)
+        after = len(os.listdir(DESCRIPTOR_DIRECTORY))
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+    if (during, after) != (before + 1, before):
+        return f"{DESCRIPTOR_DIRECTORY} does not track this process's open descriptors"
+    return None
+
+
 def require(reason: str | None) -> None:
     if reason is not None:
         pytest.skip(reason)

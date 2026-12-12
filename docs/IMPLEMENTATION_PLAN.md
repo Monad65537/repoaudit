@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Target version | 0.1.0 |
-| Baseline | `SPECIFICATION.md` (change record through Appendix D.4) |
-| Status | Phases 0-3 approved. Phase 4 implemented, awaiting maintainer acceptance. Phase 5A (independent audit and RG-1 implementation) completed on Windows, awaiting maintainer review. Phase 5B.1 (cross-platform CI preparation) completed locally: workflow, POSIX enforcement and development-only `jsonschema` added; the workflow has not run. RG-1 and RG-2 verification on Linux and macOS outstanding (Phase 5B.2). |
+| Baseline | `SPECIFICATION.md` (change record through Appendix D.7) |
+| Status | Phase 5 implemented: release candidate prepared locally in Phase 5C, awaiting maintainer acceptance and the candidate's own nine-job CI run. Phases 0-4, 5A, 5B.1 and 5B.2 accepted. RG-1 and RG-2 verified for commit `f422ae8` (workflow run 48995572010, Spec 11.4); RG-3 retained. Phase 6 (publication) not started. |
 
 Each phase ends with a report to the maintainer and requires explicit approval before the
 next phase starts. A phase is complete when its exit criteria are met and the locked
@@ -22,6 +22,7 @@ environment, pytest, Ruff lint and format checks, and dependency check pass.
 | 3 | Content analysis, rules, engine and scoring | Read scheduling, secret detector, manifest parsing, facts, 34 rule evaluators, prerequisite engine, scoring |
 | 4 | Reporting and CLI integration | JSON, text, Markdown renderers, JSON Schema, full CLI, output writing |
 | 5 | Acceptance, portability and release readiness | Release-wide acceptance and determinism, POSIX hardening, cross-platform verification, packaging tests, project CI, user documentation |
+| 6 | Publication (requires approval) | Candidate CI run, public repository, private vulnerability reporting, tag, GitHub release, package index upload |
 
 ---
 
@@ -180,7 +181,9 @@ T-RD-009) stays in Phase 2 and is tested in `unit/test_reader.py`.
    schema tests, full pytest with JUnit, the mandatory real POSIX step (Linux and macOS),
    unsupported-platform refusal, CLI smoke tests in all formats and an evidence artifact.
    All actions pinned to commit SHAs; `permissions: contents: read`. Phase 5B.1 delivered
-   the workflow (T-XPL-001, T-XPL-004); Phase 5B.2 runs it.
+   the workflow (T-XPL-001, T-XPL-004); Phase 5B.2 ran it. Phase 5C added a single Linux
+   build job for the sdist and the wheel (hash-pinned backend) and made every matrix job
+   install and test those files (T-PKG-001, T-PKG-002; Spec 11.5).
 3. `.github/dependabot.yml` for GitHub Actions and the `uv` lockfile.
 4. User documentation: complete `README.md` (installation, usage, exit codes, report
    formats, rule catalog link, limitations), `docs/RULES.md` generated from or checked
@@ -196,6 +199,14 @@ T-RD-009) stays in Phase 2 and is tested in `unit/test_reader.py`.
    the report schema (T-RPT-011).
 8. Phase 5B.2 (requires approval). Initial commit, private remote, first CI run, review of
    all nine jobs and their evidence; RG-1 and RG-2 are decided only from that run.
+   Completed: run 48995572010 on commit `f422ae8` passed all nine jobs and all 54
+   mandatory T-RG-001 executions (Spec 11.4).
+9. Phase 5C. Release candidate: deferred test corrections (T-SEC-007, descriptor-count
+   probe), packaging metadata review, release build and installation tests (T-PKG-*),
+   remaining catalog tests (T-DET-002 to T-DET-004, T-ACC-006, T-ACC-007, T-XPL-002,
+   T-XPL-003, T-DOC-003), `.github/dependabot.yml`, `docs/RULES.md`, public documentation and
+   `docs/RELEASE_AUDIT.md`. One local commit; pushing it, and so its CI run, needs separate
+   approval.
 
 ### Exit criteria
 
@@ -309,6 +320,7 @@ Each planned test case has a stable ID referenced by `docs/REQUIREMENTS_TRACEABI
 | T-SEC-004 | unit/test_secrets.py | AWS `EXAMPLE` allowlist suppresses documentation placeholders | 3 |
 | T-SEC-005 | unit/test_secrets.py | Pathological 2 MiB inputs complete within a generous time bound (linear patterns) | 3 |
 | T-SEC-006 | unit/test_secrets.py | Correct 1-based line numbers; per-file hit cap; hits store no value | 3 |
+| T-SEC-007 | unit/test_secrets.py | No collected test ID contains secret-shaped text (production patterns and stricter prefixes), so synthetic values never reach JUnit reports or CI output | 5 |
 | T-RUL-DOC-001 | rules/test_documentation.py | DOC-001 pass, fail, inconclusive (link), primary README selection | 3 |
 | T-RUL-DOC-002 | rules/test_documentation.py | DOC-002 pass at 300, fail at 299 non-whitespace characters; inconclusive on undecodable | 3 |
 | T-RUL-DOC-003 | rules/test_documentation.py | DOC-003 heading styles, fenced code exclusion, prerequisite fail | 3 |
@@ -379,6 +391,7 @@ Each planned test case has a stable ID referenced by `docs/REQUIREMENTS_TRACEABI
 | T-CAT-009 | quality/test_finding_codes.py | Appendix C matches the runtime registry, every active code is emitted, and finding metadata follows the catalog | 3 |
 | T-DOC-001 | quality/test_traceability.py | Traceability matrix integrity: every requirement has tests, every referenced test exists, every catalog test is referenced, rule matrix matches the catalog and fixture totals; every catalog test of an implemented phase is linked by a `pytest.mark.trace` marker in its module | 1 |
 | T-DOC-002 | quality/test_spec_sync.py | Specification tables for categories, limits, skip reasons, error codes and rule recommendations match the code | 1 |
+| T-DOC-003 | quality/test_rules_doc.py | `docs/RULES.md` is exactly the document generated from the rule catalog | 5 |
 | T-DET-001 | acceptance/test_determinism.py | Repeated in-process runs produce identical bytes in all formats | 4 |
 | T-DET-002 | acceptance/test_determinism.py | Subprocess runs with different PYTHONHASHSEED values produce identical bytes | 5 |
 | T-DET-003 | acceptance/test_determinism.py | Different creation order, modification times and parent directories produce identical bytes | 5 |
@@ -401,12 +414,12 @@ Each planned test case has a stable ID referenced by `docs/REQUIREMENTS_TRACEABI
 | T-XPL-001 | (CI workflow `.github/workflows/ci.yml`) | Full suite on ubuntu, windows and macos with Python 3.12, 3.13 and 3.14; on Linux and macOS every T-RG-001 test must pass (enforced by `.github/scripts/ci_evidence.py`) | 5 |
 | T-XPL-002 | acceptance/test_portability.py | POSIX-only names (reserved characters, trailing dot) are flagged on POSIX | 5 |
 | T-XPL-003 | acceptance/test_portability.py | CRLF and LF variants of a fixture yield identical rule results | 5 |
-| T-XPL-004 | quality/test_workflow.py | CI workflow configuration: 3 x 3 matrix without fail-fast, read-only permissions, no persisted credentials, every action pinned to a full SHA with its release, no expressions in run scripts, locked installs, mandatory POSIX step covering every T-RG-001 test, evidence-only artifacts | 5 |
+| T-XPL-004 | quality/test_workflow.py | CI workflow configuration: 3 x 3 matrix without fail-fast, read-only permissions, no persisted credentials, every action pinned to a full SHA with its release, no expressions in run scripts, locked installs, mandatory POSIX step covering every T-RG-001 test, artifacts limited to the distributions and the evidence, one hash-pinned build job that every matrix job depends on, mandatory installed-distribution tests, no publishing | 5 |
 | T-XPL-005 | quality/test_ci_evidence.py | CI evidence gate: a JUnit report passes only if fresh (written and started after the recorded run start) and internally consistent; with the POSIX requirement every T-RG-001 test must appear exactly once and pass, and an unlisted, missing, skipped, failed or duplicated test fails the gate | 5 |
 | T-RG-001 | acceptance/test_posix_access.py | Descriptor-relative traversal and reads keep access beneath the validated root in POSIX ancestor replacement regressions | 5 |
 | T-RG-002 | unit/test_descriptor_access.py | Simulated descriptor-relative primitives: mode equivalence, identity and no-follow refusals, root replacement, listing races, descriptor-open failures, descriptor cleanup on errors and a bound of four open descriptors | 5 |
-| T-PKG-001 | packaging/test_package.py | sdist and wheel build; metadata version 0.1.0, license MIT, requires-python >=3.12, no runtime dependencies, wheel contains only `repoaudit` | 5 |
-| T-PKG-002 | packaging/test_package.py | Wheel installed into a fresh virtual environment: `repoaudit --version`, `python -m repoaudit --version` and a scan smoke test succeed | 5 |
+| T-PKG-001 | packaging/test_package.py | Release sdist and wheel (built by the CI build job or the release procedure, supplied in `REPOAUDIT_DIST_DIR`): names, metadata version 0.1.0, license MIT, requires-python >=3.12, no runtime dependencies, wheel contains only `repoaudit` with `py.typed`, entry point and RECORD hashes, sdist contains only build inputs, no secret match or build-machine path | 5 |
+| T-PKG-002 | packaging/test_package.py | Wheel installed into a fresh virtual environment without development tools: import resolves outside the checkout, metadata, `pip check`, `repoaudit` and `python -m repoaudit` version and help, all three formats, exit codes 0, 1 and 2, `--output` | 5 |
 | T-QA-001 | (CI and local) | `ruff check .` and `ruff format --check .` report no issues | 1 |
 | T-QA-002 | quality/test_metadata.py | `pyproject.toml` declares no runtime dependencies and requires Python >=3.12 | 1 |
 | T-QA-003 | quality/test_metadata.py | `repoaudit.__version__` equals `0.1.0` and matches installed metadata | 1 |
@@ -560,5 +573,5 @@ POSIX when not running as root).
 | Rule catalog drift between specification and code | T-CAT-004, T-CAT-006 |
 | Slow regex matching or excessive finding retention on adversarial content | Review fixed-width prefixes and repeated character classes, bound retained locations, and exercise dense matches and repeated near misses in T-SEC-005 |
 | Very large repositories | Fixed limits that bound the work performed; incompleteness reported, never hidden; T-SCN-016 |
-| Concurrent modification and parent-directory swaps during an audit | `lstat` classification, directory identity checks, descriptor identity checks and `O_NOFOLLOW` where available. See Spec L9 and L14. POSIX uses descriptor-relative access (Spec 5.11, implemented in Phase 5A); its Linux and macOS verification under RG-1 and RG-2 is outstanding. |
+| Concurrent modification and parent-directory swaps during an audit | `lstat` classification, directory identity checks, descriptor identity checks and `O_NOFOLLOW` where available. See Spec L9 and L14. POSIX uses descriptor-relative access (Spec 5.11, implemented in Phase 5A); verified on Linux and macOS under RG-1 and RG-2 (Spec 11.4). |
 | POSIX code paths (`O_NOFOLLOW`, FIFOs, chmod) cannot be exercised on the reference Windows machine | Capability-probed tests skip with reasons; the Phase 5B CI workflow runs them on Linux and macOS and fails if any T-RG-001 test skips |

@@ -1,7 +1,7 @@
 # Contributing to RepoAudit
 
-Thank you for your interest in RepoAudit. The project is under development and is being
-built in reviewed phases (see [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)).
+Thank you for your interest in RepoAudit. The project is being built and released in
+reviewed phases (see [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)).
 The normative rules for all contributors, human or automated, are in
 [AGENTS.md](AGENTS.md); this document summarizes the practical workflow.
 
@@ -26,6 +26,14 @@ uv run pytest -q
 uv run ruff check .
 uv run ruff format --check .
 uv pip check
+```
+
+To verify the release distributions as well, build them outside the checkout and run the
+packaging tests against them (they skip without `REPOAUDIT_DIST_DIR`):
+
+```
+uv build --build-constraints .github/build-constraints.txt --require-hashes --out-dir ../dist
+REPOAUDIT_DIST_DIR=../dist uv run pytest tests/packaging
 ```
 
 ## Guidelines

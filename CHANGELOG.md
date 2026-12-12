@@ -6,7 +6,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
-No version has been released yet. The current development work targets version 0.1.0.
+No version has been released yet. This section is the release candidate for 0.1.0; it
+becomes the 0.1.0 entry when that version is published.
 
 ### Added
 
@@ -37,8 +38,8 @@ No version has been released yet. The current development work targets version 0
   optional atomic output outside the scanned repository. The public CLI replaces the
   earlier `not_implemented` development stub.
 - Versioned JSON Schema and 15 golden reports checked against independent fixture results.
-- POSIX descriptor-relative traversal and reads (release gate RG-1, not yet verified on
-  Linux or macOS): directories are opened component by component from a verified root
+- POSIX descriptor-relative traversal and reads (release gate RG-1, verified on Linux and
+  macOS): directories are opened component by component from a verified root
   descriptor with `O_DIRECTORY` and `O_NOFOLLOW`, checked by identity, listed through
   their descriptors, and files are opened relative to their verified parent. At most four
   descriptors are open at once. Windows keeps the documented path-based mode. A POSIX
@@ -48,10 +49,34 @@ No version has been released yet. The current development work targets version 0
 - CI workflow for Linux, Windows and macOS with Python 3.12, 3.13 and 3.14: read-only
   permissions, actions pinned to full commit SHAs, locked installs, and a mandatory step
   that fails unless every real POSIX descriptor-access test passes on Linux and macOS,
-  using only a JUnit report that is fresh and internally consistent.
-  The workflow has not run yet.
+  using only a JUnit report that is fresh and internally consistent. Commit `f422ae8`
+  passed all nine configurations (workflow run 48995572010), verifying release gates RG-1
+  and RG-2.
+- Release distributions: the CI workflow builds the sdist and the wheel once on Linux with
+  a hash-pinned build backend, and every matrix job installs and tests those files.
+  Packaging tests check archive contents, metadata, the console entry point and the
+  installed command outside the source tree.
+- Remaining release tests: subprocess determinism across hash seeds, locales and console
+  encodings; creation order and timestamps; tight resource limits; POSIX-only file names;
+  CRLF and LF variants; and a self-audit without secret findings.
+- `.github/dependabot.yml` for GitHub Actions and the uv lockfile.
+- `docs/RULES.md`, generated from the rule catalog and checked by a test.
+- `docs/RELEASE_AUDIT.md`, the release audit for 0.1.0.
+
+### Changed
+
+- Package classifiers name the verified operating systems (Windows, Linux, macOS) and
+  CPython instead of "OS Independent"; project URLs added. No runtime change.
+- README rewritten as public documentation; SECURITY.md states that no private reporting
+  channel is active yet and documents the known limitations.
+- Tests use descriptive IDs for synthetic secret cases, so no secret-shaped value appears
+  in test IDs or CI reports, and the descriptor-count precondition of a POSIX test is a
+  capability probe.
 
 ### Fixed
+
+- A POSIX regression test reused a file reader that had already read every file; it now
+  uses a fresh reader (test-only change, commit `f422ae8`).
 
 - Markdown reports escape `$`, so repository-controlled names cannot render as GitHub math.
 - The descriptor-relative access capability is evaluated once per process, so the access

@@ -32,7 +32,6 @@ from repoaudit.scanner import descriptor_access, require_supported_platform, sca
 pytestmark = pytest.mark.trace("T-RG-001")
 
 LIMITS = ScanLimits(max_file_bytes=1_024, max_total_read_bytes=100_000, binary_sniff_bytes=16)
-FD_DIRECTORY = Path("/dev/fd")
 
 
 PRIMITIVES = ("open", "close", "dup", "fstat", "stat", "scandir", "read")
@@ -53,11 +52,9 @@ def links(tmp_path: Path, capable: None) -> None:
     fs_caps.require(fs_caps.symlink_skip_reason(tmp_path))
 
 
-def open_descriptor_count() -> int | None:
-    try:
-        return len(os.listdir(FD_DIRECTORY))
-    except OSError:
-        return None
+def open_descriptor_count() -> int:
+    """Open descriptors of this process; callers probe ``descriptor_count_skip_reason``."""
+    return len(os.listdir(fs_caps.DESCRIPTOR_DIRECTORY))
 
 
 def p(*parts: str) -> RelPath:
@@ -214,8 +211,7 @@ def test_ancestor_made_unreadable_after_scan(tmp_path: Path, capable: None) -> N
 
 def test_descriptors_are_released(tmp_path: Path, links: None) -> None:
     """Real. Scans and reads, including refused ones, leave no descriptor open."""
-    if open_descriptor_count() is None:
-        pytest.skip(f"{FD_DIRECTORY} cannot be listed to count open descriptors")
+    fs_caps.require(fs_caps.descriptor_count_skip_reason(tmp_path))
     root = build(tmp_path / "repo", {"a": {"b": {"f.txt": "x"}}, "g.txt": "y"})
     outside = build(tmp_path / "outside", {"f.txt": "o"})
     before = open_descriptor_count()

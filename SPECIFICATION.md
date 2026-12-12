@@ -4,7 +4,7 @@
 |---|---|
 | Product | RepoAudit |
 | Version | 0.1.0 |
-| Document status | Phase 4 implementation (Phases 0-3 approved, changes recorded in Appendix D) |
+| Document status | Phase 5 release candidate (Phases 0-4, 5A, 5B.1 and 5B.2 accepted; changes recorded in Appendix D) |
 | Report schema version | 1.0 |
 | License | MIT |
 
@@ -71,7 +71,7 @@ evidence that the repository is free of vulnerabilities or secrets.
 | TC-1 | Python 3.12 or newer (`requires-python = ">=3.12"`). The release test matrix covers 3.12, 3.13 and 3.14 (Section 11.4). |
 | TC-2 | Runtime dependencies: Python standard library only (`dependencies = []`). |
 | TC-3 | Development tools: pytest (tests), Ruff (lint and format) and jsonschema (independent Draft 2020-12 validation of the report schema, in tests only), declared in the `dev` dependency group (PEP 735). No other development tool is required, and none is a runtime dependency. |
-| TC-4 | Packaging: PEP 621 `pyproject.toml`, `src/` layout, build backend `setuptools>=77` (PEP 639 license expression). |
+| TC-4 | Packaging: PEP 621 `pyproject.toml`, `src/` layout, build backend `setuptools>=77` (PEP 639 license expression). Release builds pin the backend by version and hash in `.github/build-constraints.txt` (Section 11.5). |
 | TC-5 | License: MIT (`license = "MIT"`, `LICENSE` file at repository root). |
 | TC-6 | Platforms: Windows, Linux and macOS. |
 | TC-7 | Version: `0.1.0`, defined once in `src/repoaudit/__init__.py` and read by the build backend. |
@@ -631,10 +631,11 @@ changes the report: the same tree yields the same bytes in both modes.
   refused with error `unsupported_platform` (exit 2) before traversal starts. RepoAudit
   never silently uses the weaker path-based mode on POSIX.
 - **Verification status.** Phase 5A implemented the descriptor-relative mode and verified
-  it on Windows only through emulated primitives (T-RG-002). The real POSIX regression
-  tests (T-RG-001) skip on Windows through capability probes. Phase 5B.1 added the CI
-  workflow that runs them on Linux and macOS and fails unless every one passes
-  (Section 11.4); RG-1 is not verified until such a run has succeeded (RG-2).
+  it on Windows through emulated primitives (T-RG-002). The real POSIX regression tests
+  (T-RG-001) skip on Windows through capability probes and are mandatory in CI on Linux
+  and macOS. They passed on Ubuntu 26.04 (x86_64) and macOS 26 (arm64) with CPython 3.12,
+  3.13 and 3.14, with descriptor-relative mode recorded as active (Section 11.4, status).
+  Other POSIX systems, architectures and file systems are not verified.
 
 ---
 
@@ -1669,6 +1670,41 @@ for which the permission probe skips, therefore fails rather than passes. RG-1 a
 are satisfied only by a successful run of all nine matrix jobs, recorded with its commit
 SHA, run identity and JUnit reports; local inspection of the workflow is not evidence.
 
+Status (Phase 5B.2, accepted). Commit `f422ae831c33dccab880c39453a4d9ef513e5efd`, workflow
+run 48995572010 (push, attempt 1): all nine jobs succeeded on Ubuntu 26.04 x86_64,
+Windows Server 2025 x64 and macOS 26 arm64 with CPython 3.12, 3.13 and 3.14. The full
+suite reported 1,659 passed and 13 skipped per Linux job, 1,657 passed and 15 skipped per
+macOS job and 1,652 passed and 20 skipped per Windows job, with no failures; every skip
+came from a capability probe (Section 11.3). All 54 mandatory T-RG-001 executions (nine
+tests on six configurations) passed. RG-1 and RG-2 are therefore verified for that commit
+and that matrix; RG-3 is retained. A later commit, including a release candidate, is
+verified only by its own successful run of the same workflow. This finite verification
+covers the tested systems, interpreters and test cases; it does not establish isolation
+on other file systems or against concurrent adversarial modification (L9, L14, L17).
+
+### 11.5 Distribution Verification
+
+The sdist and the wheel are built once, on Linux, by `uv build` in an isolated build
+environment with the backend pinned by version and hash (`--build-constraints
+.github/build-constraints.txt --require-hashes`); the wheel is built from the sdist.
+T-PKG-001 checks both archives: file names, core metadata (version 0.1.0, `MIT` license
+expression, `Requires-Python >=3.12`, no `Requires-Dist`), that the wheel holds exactly the
+`repoaudit` package with `py.typed`, the license file and the console entry point, that the
+sdist holds only the build inputs and package sources, the wheel `RECORD` hashes, and that
+no member contains a secret-pattern match or a path of the build machine. T-PKG-002 installs
+the wheel with the bundled `pip` into a fresh virtual environment without development tools
+and runs the installed console script and module outside the source tree: version, help,
+all three formats, threshold exit codes 0 and 1, operational exit code 2 and `--output`.
+The tests read the distributions from `REPOAUDIT_DIST_DIR`; without it they skip, unless
+`REPOAUDIT_REQUIRE_DIST=1`, which CI sets so that every matrix job must pass them.
+
+Reproducibility. With `SOURCE_DATE_EPOCH` set (CI uses the commit time) the wheel is
+byte-for-byte reproducible. The sdist is reproducible in its member names and contents,
+but not byte-for-byte: setuptools records the build time in the gzip header and in the
+generated members (`PKG-INFO`, `setup.cfg`, the `egg-info` files and directories). Builds on
+Windows write the metadata files with CRLF line endings, so release artifacts are built on
+Linux. Nothing is published by the workflow.
+
 ---
 
 ## 12. Limitations
@@ -1711,10 +1747,9 @@ SHA, run identity and JUnit reports; local inspection of the workflow is not evi
   ancestor directory can redirect an `open`; such a file is read only if it carries the
   identity, size and modification time recorded for the in-tree file. Auditing a tree that
   an adversary modifies concurrently is outside the supported use. The POSIX code paths
-  (`O_NOFOLLOW`, FIFOs, permission denial) were not exercised on the Phase 2 reference
-  machine (Windows); they are covered by capability-probed tests intended for Linux and
-  macOS CI (Phase 5). The descriptor-relative implementation of Phase 5A has the same
-  verification status (Section 5.11).
+  (`O_NOFOLLOW`, FIFOs, permission denial) cannot be exercised on the Windows reference
+  machine; capability-probed tests exercise them in CI on Linux and macOS, where they
+  passed together with the descriptor-relative implementation (Sections 5.11 and 11.4).
 - L15. Paths longer than the platform limit (on Windows without long-path support, 260
   characters) cannot be listed or opened; the resulting `OSError` is recorded as a gap.
 - L16. Secret redaction covers matched values only. Repository-controlled names (file and
@@ -1730,6 +1765,11 @@ SHA, run identity and JUnit reports; local inspection of the workflow is not evi
   mutation of the destination directory is outside supported use. Cleanup can leave a
   staging file if the writer cannot safely reidentify it, for example after its parent
   moves. Atomic visibility of `os.replace` is distinct from persistence after a crash.
+- L18. CI-005 is a presence heuristic: any build or release pattern of Appendix B.5 earns
+  the credit, including `actions/upload-artifact`, which a workflow may use only for test
+  results. The rule does not establish that distributable artifacts are built or
+  released. The rule is frozen for 0.1.0; a refinement would be a catalog change
+  (AGENTS.md, Rule Catalog Change Control).
 
 ---
 
@@ -2013,3 +2053,20 @@ format. RG-1 and RG-2 remain unverified; RG-3 is retained.
 | 3 | 5.11 | The descriptor-relative primitives are inspected once, at import of the scanner | Clarification of "chosen once per process". A test wrapper around `os.open` or `os.scandir` no longer changes the access mode; previously it would have made a POSIX run refuse with `unsupported_platform`. |
 | 4 | 11.4 | T-RG-001 gains a test that observes descriptor-relative access in use, and asserts built-in primitives | Strengthening of the RG-1 evidence; the eight Phase 5A tests are unchanged in substance. |
 | 5 | 11.4 | Phase 5B.2 preflight: the evidence gate rejects stale, inconsistent or duplicated JUnit results and always records its summary (T-XPL-005) | Strengthening found in the pre-push review; the gate previously relied only on the runner being ephemeral. |
+
+### D.7 Phase 5C Packaging and Release Readiness
+
+Phase 5C prepares a release candidate after the accepted Phase 5B.2 verification. It
+changes no rule ID, weight, archetype, pass condition, recognized name, limit, secret
+pattern, finding code, CLI contract, report format or acceptance-fixture expectation, and
+no runtime code. RG-1 and RG-2 are verified for commit `f422ae8` (Section 11.4); the
+candidate commit is verified only by its own CI run. RG-3 is retained.
+
+| # | Sections | Change | Class and justification |
+|---|---|---|---|
+| 1 | 2 (TC-4), 11.5 | Release distributions are built once on Linux with a hash-pinned backend and verified by T-PKG-001 and T-PKG-002 on all nine configurations; reproducibility is documented | Planned Phase 5 packaging verification. No publishing step. |
+| 2 | 11.4 | Record the Phase 5B.2 verification and its scope | Documentation of accepted evidence. |
+| 3 | 5.11, 12 (L14) | Replace the "not yet verified" statements with the verified scope | Documentation of accepted evidence. |
+| 4 | 12 (L18) | Document the CI-005 presence heuristic | Disclosure of a known heuristic limitation; the rule is unchanged. |
+| 5 | 11.4 | Synthetic secret-shaped values no longer appear in test IDs (T-SEC-007); the descriptor-count precondition of a T-RG-001 test is a capability probe | Test-quality corrections deferred from Phase 5B.2. Detection patterns and coverage are unchanged. |
+| 6 | 2 (TC-6) | Package classifiers name the three verified operating systems and CPython instead of "OS Independent" | Accuracy of metadata claims. |

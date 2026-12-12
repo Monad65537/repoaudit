@@ -16,16 +16,24 @@ classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Environment :: Console",
     "Intended Audience :: Developers",
-    "Operating System :: OS Independent",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Topic :: Software Development :: Quality Assurance",
     "Typing :: Typed",
 ]
 dependencies = []
+
+[project.urls]
+Source = "https://github.com/Monad65537/repoaudit"
+Changelog = "https://github.com/Monad65537/repoaudit/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Monad65537/repoaudit/issues"
 
 [project.scripts]
 repoaudit = "repoaudit.cli:main"

@@ -36,8 +36,12 @@ phased delivery plan.
 - Tests: `uv run pytest -q`
 - Lint: `uv run ruff check .`
 - Format check: `uv run ruff format --check .`
-- Without uv: `python -m venv .venv`, activate it, `python -m pip install -e . pytest ruff`.
+- Without uv: `python -m venv .venv`, activate it, `python -m pip install -e . pytest ruff jsonschema`.
 - Dependency consistency: `uv pip check`
+- Release build (outside the repository or in the ignored `dist/`):
+  `uv build --build-constraints .github/build-constraints.txt --require-hashes --out-dir DIR`;
+  then `REPOAUDIT_DIST_DIR=DIR uv run pytest tests/packaging` (T-PKG-001, T-PKG-002). Without
+  `REPOAUDIT_DIST_DIR` those tests skip. Build release artifacts on Linux (Spec 11.5).
 - All checks (tests, lint, format, dependency check) must pass before a phase is reported
   complete. Report only results of commands that were actually run.
 
@@ -80,6 +84,8 @@ phased delivery plan.
   manually calculated acceptance-fixture scores.
 - The rule table in `SPECIFICATION.md` between the `rule-table` markers is parsed by tests;
   keep its format intact.
+- `docs/RULES.md` is generated from the catalog: after an approved catalog change, run
+  `uv run python tests/helpers/rules_doc.py` (T-DOC-003 fails until it matches).
 
 ## Coding Standards
 

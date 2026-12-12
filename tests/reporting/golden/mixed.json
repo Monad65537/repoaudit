@@ -1,0 +1,1022 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "repoaudit",
+    "version": "0.1.0"
+  },
+  "target": {
+    "name": "repo",
+    "vcs": null
+  },
+  "summary": {
+    "score": 45,
+    "max_score": 100,
+    "inconclusive_points": 0,
+    "score_upper_bound": 45,
+    "threshold": null,
+    "threshold_met": null,
+    "scan_complete": true,
+    "rules_total": 34,
+    "rules_passed": 14,
+    "rules_failed": 20,
+    "rules_inconclusive": 0
+  },
+  "scan": {
+    "complete": true,
+    "incomplete_reasons": [],
+    "statistics": {
+      "directories_listed": 7,
+      "files_seen": 18,
+      "files_read": 18,
+      "bytes_read": 7945,
+      "binary_files": 0,
+      "links_skipped": 0,
+      "special_files_skipped": 0,
+      "directories_excluded": 0
+    },
+    "limits": {
+      "max_depth": 32,
+      "max_entries": 50000,
+      "max_directory_entries": 10000,
+      "max_file_bytes": 2097152,
+      "max_total_read_bytes": 67108864,
+      "binary_sniff_bytes": 8192,
+      "max_secret_hits_per_file": 100,
+      "max_findings_per_rule": 50,
+      "max_evidence_items": 20,
+      "max_listed_skips": 500,
+      "large_file_bytes": 10485760,
+      "max_source_lines": 1000
+    },
+    "excluded": [],
+    "skipped": [],
+    "skipped_total": 0,
+    "diagnostics": []
+  },
+  "categories": [
+    {
+      "id": "documentation",
+      "title": "Documentation",
+      "score": 11,
+      "max_points": 20,
+      "inconclusive_points": 0,
+      "rules_passed": 4,
+      "rules_failed": 3,
+      "rules_inconclusive": 0
+    },
+    {
+      "id": "structure",
+      "title": "Repository structure",
+      "score": 13,
+      "max_points": 15,
+      "inconclusive_points": 0,
+      "rules_passed": 5,
+      "rules_failed": 1,
+      "rules_inconclusive": 0
+    },
+    {
+      "id": "testing",
+      "title": "Testing",
+      "score": 10,
+      "max_points": 20,
+      "inconclusive_points": 0,
+      "rules_passed": 2,
+      "rules_failed": 3,
+      "rules_inconclusive": 0
+    },
+    {
+      "id": "ci_cd",
+      "title": "CI/CD",
+      "score": 8,
+      "max_points": 15,
+      "inconclusive_points": 0,
+      "rules_passed": 2,
+      "rules_failed": 3,
+      "rules_inconclusive": 0
+    },
+    {
+      "id": "security",
+      "title": "Security hygiene",
+      "score": 0,
+      "max_points": 20,
+      "inconclusive_points": 0,
+      "rules_passed": 0,
+      "rules_failed": 5,
+      "rules_inconclusive": 0
+    },
+    {
+      "id": "maintainability",
+      "title": "Maintainability",
+      "score": 3,
+      "max_points": 10,
+      "inconclusive_points": 0,
+      "rules_passed": 1,
+      "rules_failed": 5,
+      "rules_inconclusive": 0
+    }
+  ],
+  "rules": [
+    {
+      "id": "DOC-001",
+      "category": "documentation",
+      "title": "README file present at root",
+      "weight": 4,
+      "status": "pass",
+      "basis": "evidence_found",
+      "points": 4,
+      "archetype": "presence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "A README file is present at the repository root.",
+      "evidence": [
+        "README.md"
+      ],
+      "inconclusive_reasons": [],
+      "recommendation": null
+    },
+    {
+      "id": "DOC-002",
+      "category": "documentation",
+      "title": "README has substantive content",
+      "weight": 2,
+      "status": "pass",
+      "basis": "evidence_found",
+      "points": 2,
+      "archetype": "presence",
+      "confidence": "heuristic",
+      "prerequisite": "DOC-001",
+      "summary": "The README contains 394 non-whitespace characters.",
+      "evidence": [
+        "README.md"
+      ],
+      "inconclusive_reasons": [],
+      "recommendation": null
+    },
+    {
+      "id": "DOC-003",
+      "category": "documentation",
+      "title": "README documents installation",
+      "weight": 3,
+      "status": "pass",
+      "basis": "evidence_found",
+      "points": 3,
+      "archetype": "presence",
+      "confidence": "heuristic",
+      "prerequisite": "DOC-001",
+      "summary": "The README has a heading about installation.",
+      "evidence": [
+        "README.md"
+      ],
+      "inconclusive_reasons": [],
+      "recommendation": null
+    },
+    {
+      "id": "DOC-004",
+      "category": "documentation",
+      "title": "README documents usage",
+      "weight": 3,
+      "status": "fail",
+      "basis": "evidence_absent",
+      "points": 0,
+      "archetype": "presence",
+      "confidence": "heuristic",
+      "prerequisite": "DOC-001",
+      "summary": "No README heading about usage was found.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Add a 'Usage' section to the README with at least one runnable example."
+    },
+    {
+      "id": "DOC-005",
+      "category": "documentation",
+      "title": "License file present with content",
+      "weight": 4,
+      "status": "fail",
+      "basis": "evidence_absent",
+      "points": 0,
+      "archetype": "presence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "No license file was found at the repository root.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Add a LICENSE file containing the full text of the project's license."
+    },
+    {
+      "id": "DOC-006",
+      "category": "documentation",
+      "title": "Changelog present",
+      "weight": 2,
+      "status": "pass",
+      "basis": "evidence_found",
+      "points": 2,
+      "archetype": "presence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "A changelog is present.",
+      "evidence": [
+        "CHANGELOG.md"
+      ],
+      "inconclusive_reasons": [],
+      "recommendation": null
+    },
+    {
+      "id": "DOC-007",
+      "category": "documentation",
+      "title": "Contribution guide present",
+      "weight": 2,
+      "status": "fail",
+      "basis": "evidence_absent",
+      "points": 0,
+      "archetype": "presence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "No non-empty contribution guide was found in the root, docs/ or .github/.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Add a CONTRIBUTING file describing how to set up a development environment, run tests and submit changes."
+    },
+    {
+      "id": "STR-001",
+      "category": "structure",
+      "title": "Git ignore file defines patterns",
+      "weight": 3,
+      "status": "pass",
+      "basis": "evidence_found",
+      "points": 3,
+      "archetype": "presence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "The .gitignore file defines patterns.",
+      "evidence": [
+        ".gitignore"
+      ],
+      "inconclusive_reasons": [],
+      "recommendation": null
+    },
+    {
+      "id": "STR-002",
+      "category": "structure",
+      "title": "Project manifest present at root",
+      "weight": 4,
+      "status": "pass",
+      "basis": "evidence_found",
+      "points": 4,
+      "archetype": "presence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "A project manifest is present at the repository root.",
+      "evidence": [
+        "pyproject.toml"
+      ],
+      "inconclusive_reasons": [],
+      "recommendation": null
+    },
+    {
+      "id": "STR-003",
+      "category": "structure",
+      "title": "Git attributes file defines rules",
+      "weight": 2,
+      "status": "fail",
+      "basis": "evidence_absent",
+      "points": 0,
+      "archetype": "presence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "No .gitattributes file was found at the repository root.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Add a .gitattributes file that normalizes line endings (for example '* text=auto eol=lf') and marks binary files."
+    },
+    {
+      "id": "STR-004",
+      "category": "structure",
+      "title": "No files larger than 10 MiB",
+      "weight": 2,
+      "status": "pass",
+      "basis": "no_violation",
+      "points": 2,
+      "archetype": "absence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "No file exceeds 10485760 bytes.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": null
+    },
+    {
+      "id": "STR-005",
+      "category": "structure",
+      "title": "File names are portable across platforms",
+      "weight": 2,
+      "status": "pass",
+      "basis": "no_violation",
+      "points": 2,
+      "archetype": "absence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "All file names are portable.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": null
+    },
+    {
+      "id": "STR-006",
+      "category": "structure",
+      "title": "Root directory is not cluttered",
+      "weight": 2,
+      "status": "pass",
+      "basis": "within_threshold",
+      "points": 2,
+      "archetype": "measurement",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "The repository root contains 3 non-hidden file(s).",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": null
+    },
+    {
+      "id": "TST-001",
+      "category": "testing",
+      "title": "Test files present",
+      "weight": 6,
+      "status": "pass",
+      "basis": "evidence_found",
+      "points": 6,
+      "archetype": "presence",
+      "confidence": "heuristic",
+      "prerequisite": null,
+      "summary": "1 test file(s) found.",
+      "evidence": [
+        "tests/test_main.py"
+      ],
+      "inconclusive_reasons": [],
+      "recommendation": null
+    },
+    {
+      "id": "TST-002",
+      "category": "testing",
+      "title": "Test-to-source file ratio of at least 10 percent",
+      "weight": 4,
+      "status": "fail",
+      "basis": "threshold_not_met",
+      "points": 0,
+      "archetype": "measurement",
+      "confidence": "heuristic",
+      "prerequisite": null,
+      "summary": "1 test file(s) for 11 non-test source file(s); at least 2 required.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Increase test coverage of the code base by adding test modules for untested source modules."
+    },
+    {
+      "id": "TST-003",
+      "category": "testing",
+      "title": "Test runner configuration present",
+      "weight": 4,
+      "status": "fail",
+      "basis": "evidence_absent",
+      "points": 0,
+      "archetype": "presence",
+      "confidence": "heuristic",
+      "prerequisite": null,
+      "summary": "No test runner configuration was found.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Configure the test runner explicitly (for example [tool.pytest.ini_options] in pyproject.toml) so tests run consistently for every contributor."
+    },
+    {
+      "id": "TST-004",
+      "category": "testing",
+      "title": "CI runs automated tests",
+      "weight": 4,
+      "status": "pass",
+      "basis": "evidence_found",
+      "points": 4,
+      "archetype": "presence",
+      "confidence": "heuristic",
+      "prerequisite": "CI-001",
+      "summary": "A test-command pattern was found in CI files.",
+      "evidence": [
+        ".github/workflows/ci.yml"
+      ],
+      "inconclusive_reasons": [],
+      "recommendation": null
+    },
+    {
+      "id": "TST-005",
+      "category": "testing",
+      "title": "Test coverage measurement configured",
+      "weight": 2,
+      "status": "fail",
+      "basis": "evidence_absent",
+      "points": 0,
+      "archetype": "presence",
+      "confidence": "heuristic",
+      "prerequisite": null,
+      "summary": "No test coverage configuration was found.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Measure test coverage (for example with coverage.py or the coverage option of your test runner) and report it in CI."
+    },
+    {
+      "id": "CI-001",
+      "category": "ci_cd",
+      "title": "CI configuration present",
+      "weight": 5,
+      "status": "pass",
+      "basis": "evidence_found",
+      "points": 5,
+      "archetype": "presence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "CI configuration is present.",
+      "evidence": [
+        ".github/workflows/ci.yml"
+      ],
+      "inconclusive_reasons": [],
+      "recommendation": null
+    },
+    {
+      "id": "CI-002",
+      "category": "ci_cd",
+      "title": "CI runs static analysis",
+      "weight": 3,
+      "status": "pass",
+      "basis": "evidence_found",
+      "points": 3,
+      "archetype": "presence",
+      "confidence": "heuristic",
+      "prerequisite": "CI-001",
+      "summary": "A static-analysis command pattern was found in CI files.",
+      "evidence": [
+        ".github/workflows/ci.yml"
+      ],
+      "inconclusive_reasons": [],
+      "recommendation": null
+    },
+    {
+      "id": "CI-003",
+      "category": "ci_cd",
+      "title": "CI action references pinned to commit SHAs",
+      "weight": 3,
+      "status": "fail",
+      "basis": "violation_found",
+      "points": 0,
+      "archetype": "absence",
+      "confidence": "heuristic",
+      "prerequisite": "CI-001",
+      "summary": "1 unpinned action reference(s) found in CI files.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Pin every third-party action to a full 40-character commit SHA and record the version in a trailing comment; let dependency-update automation propose updates."
+    },
+    {
+      "id": "CI-004",
+      "category": "ci_cd",
+      "title": "CI does not pipe remote scripts into a shell",
+      "weight": 2,
+      "status": "fail",
+      "basis": "violation_found",
+      "points": 0,
+      "archetype": "absence",
+      "confidence": "heuristic",
+      "prerequisite": "CI-001",
+      "summary": "1 pipe-to-shell command(s) found in CI files.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Download scripts to a file, verify a checksum or signature, then execute them; prefer pinned, versioned installers or actions."
+    },
+    {
+      "id": "CI-005",
+      "category": "ci_cd",
+      "title": "Build or release automation present",
+      "weight": 2,
+      "status": "fail",
+      "basis": "evidence_absent",
+      "points": 0,
+      "archetype": "presence",
+      "confidence": "heuristic",
+      "prerequisite": "CI-001",
+      "summary": "No build or release automation was found.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Automate building distributable artifacts (and, where applicable, publishing releases) in CI."
+    },
+    {
+      "id": "SEC-001",
+      "category": "security",
+      "title": "Security policy present",
+      "weight": 4,
+      "status": "fail",
+      "basis": "evidence_absent",
+      "points": 0,
+      "archetype": "presence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "No non-empty security policy was found in the root, docs/ or .github/.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Add a SECURITY.md describing supported versions and how to report vulnerabilities privately."
+    },
+    {
+      "id": "SEC-002",
+      "category": "security",
+      "title": "No potential secrets detected",
+      "weight": 8,
+      "status": "fail",
+      "basis": "violation_found",
+      "points": 0,
+      "archetype": "absence",
+      "confidence": "heuristic",
+      "prerequisite": null,
+      "summary": "1 potential secret(s) found.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Remove the potential secret from the repository, rotate the credential, and purge it from version-control history if it was ever committed."
+    },
+    {
+      "id": "SEC-003",
+      "category": "security",
+      "title": "No sensitive files present",
+      "weight": 4,
+      "status": "fail",
+      "basis": "violation_found",
+      "points": 0,
+      "archetype": "absence",
+      "confidence": "heuristic",
+      "prerequisite": null,
+      "summary": "1 sensitive file(s) found.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Remove private keys, credential stores and environment files from the repository, rotate any exposed credentials, and add the patterns to .gitignore."
+    },
+    {
+      "id": "SEC-004",
+      "category": "security",
+      "title": "Git ignore file excludes environment files",
+      "weight": 2,
+      "status": "fail",
+      "basis": "evidence_absent",
+      "points": 0,
+      "archetype": "presence",
+      "confidence": "deterministic",
+      "prerequisite": "STR-001",
+      "summary": "The .gitignore file does not exclude environment files.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Add '.env' (and related patterns such as '.env.*') to .gitignore so local environment files are never committed; keep a committed '.env.example' instead."
+    },
+    {
+      "id": "SEC-005",
+      "category": "security",
+      "title": "Dependency update automation configured",
+      "weight": 2,
+      "status": "fail",
+      "basis": "evidence_absent",
+      "points": 0,
+      "archetype": "presence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "No dependency update automation configuration was found.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Enable automated dependency updates (for example Dependabot or Renovate) so vulnerable dependencies are upgraded promptly."
+    },
+    {
+      "id": "MNT-001",
+      "category": "maintainability",
+      "title": "Linter or formatter configured",
+      "weight": 3,
+      "status": "pass",
+      "basis": "evidence_found",
+      "points": 3,
+      "archetype": "presence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "A linter or formatter is configured.",
+      "evidence": [
+        "pyproject.toml"
+      ],
+      "inconclusive_reasons": [],
+      "recommendation": null
+    },
+    {
+      "id": "MNT-002",
+      "category": "maintainability",
+      "title": "EditorConfig present",
+      "weight": 1,
+      "status": "fail",
+      "basis": "evidence_absent",
+      "points": 0,
+      "archetype": "presence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "No non-empty .editorconfig file was found at the repository root.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Add an .editorconfig file to keep indentation, encoding and line endings consistent across editors."
+    },
+    {
+      "id": "MNT-003",
+      "category": "maintainability",
+      "title": "Pre-commit hook framework configured",
+      "weight": 1,
+      "status": "fail",
+      "basis": "evidence_absent",
+      "points": 0,
+      "archetype": "presence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "No pre-commit hook configuration was found.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Configure pre-commit hooks (for example with pre-commit) that run formatting and lint checks before each commit."
+    },
+    {
+      "id": "MNT-004",
+      "category": "maintainability",
+      "title": "Dependency lockfile present",
+      "weight": 2,
+      "status": "fail",
+      "basis": "evidence_absent",
+      "points": 0,
+      "archetype": "presence",
+      "confidence": "heuristic",
+      "prerequisite": null,
+      "summary": "No lockfile or fully pinned requirements file was found.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Commit a lockfile (or fully pinned requirements) so builds resolve the same dependency versions."
+    },
+    {
+      "id": "MNT-005",
+      "category": "maintainability",
+      "title": "No source file exceeds 1,000 lines",
+      "weight": 2,
+      "status": "fail",
+      "basis": "violation_found",
+      "points": 0,
+      "archetype": "absence",
+      "confidence": "deterministic",
+      "prerequisite": null,
+      "summary": "1 source file(s) exceed 1000 lines.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Split very long source files into smaller, cohesive modules."
+    },
+    {
+      "id": "MNT-006",
+      "category": "maintainability",
+      "title": "Static type checking configured",
+      "weight": 1,
+      "status": "fail",
+      "basis": "evidence_absent",
+      "points": 0,
+      "archetype": "presence",
+      "confidence": "heuristic",
+      "prerequisite": null,
+      "summary": "No static type checker configuration was found.",
+      "evidence": [],
+      "inconclusive_reasons": [],
+      "recommendation": "Enable a static type checker (for example mypy or Pyright for Python, or TypeScript's strict mode) and run it in CI."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F0001",
+      "rule_id": "DOC-004",
+      "code": "DOC-004.missing",
+      "severity": "low",
+      "confidence": "heuristic",
+      "path": "README.md",
+      "line": null,
+      "message": "README has no heading about usage."
+    },
+    {
+      "id": "F0002",
+      "rule_id": "DOC-005",
+      "code": "DOC-005.missing",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "path": null,
+      "line": null,
+      "message": "No license file at the repository root."
+    },
+    {
+      "id": "F0003",
+      "rule_id": "DOC-007",
+      "code": "DOC-007.missing",
+      "severity": "low",
+      "confidence": "deterministic",
+      "path": null,
+      "line": null,
+      "message": "No non-empty contribution guide in the root, docs/ or .github/."
+    },
+    {
+      "id": "F0004",
+      "rule_id": "STR-003",
+      "code": "STR-003.missing",
+      "severity": "low",
+      "confidence": "deterministic",
+      "path": null,
+      "line": null,
+      "message": "No .gitattributes file at the repository root."
+    },
+    {
+      "id": "F0005",
+      "rule_id": "TST-002",
+      "code": "TST-002.low-ratio",
+      "severity": "low",
+      "confidence": "heuristic",
+      "path": null,
+      "line": null,
+      "message": "T=1, S=11; at least 2 test file(s) required."
+    },
+    {
+      "id": "F0006",
+      "rule_id": "TST-003",
+      "code": "TST-003.missing",
+      "severity": "low",
+      "confidence": "heuristic",
+      "path": null,
+      "line": null,
+      "message": "No test runner configuration in the repository root."
+    },
+    {
+      "id": "F0007",
+      "rule_id": "TST-005",
+      "code": "TST-005.missing",
+      "severity": "low",
+      "confidence": "heuristic",
+      "path": null,
+      "line": null,
+      "message": "No coverage configuration or coverage command found."
+    },
+    {
+      "id": "F0008",
+      "rule_id": "CI-003",
+      "code": "CI-003.unpinned-action",
+      "severity": "medium",
+      "confidence": "heuristic",
+      "path": ".github/workflows/ci.yml",
+      "line": 1,
+      "message": "Action reference is not pinned to a commit SHA."
+    },
+    {
+      "id": "F0009",
+      "rule_id": "CI-004",
+      "code": "CI-004.pipe-to-shell",
+      "severity": "medium",
+      "confidence": "heuristic",
+      "path": ".github/workflows/ci.yml",
+      "line": 4,
+      "message": "Remote script is piped into a shell."
+    },
+    {
+      "id": "F0010",
+      "rule_id": "CI-005",
+      "code": "CI-005.missing",
+      "severity": "low",
+      "confidence": "heuristic",
+      "path": null,
+      "line": null,
+      "message": "No build or release step in CI and no release configuration."
+    },
+    {
+      "id": "F0011",
+      "rule_id": "SEC-001",
+      "code": "SEC-001.missing",
+      "severity": "medium",
+      "confidence": "deterministic",
+      "path": null,
+      "line": null,
+      "message": "No non-empty security policy in the root, docs/ or .github/."
+    },
+    {
+      "id": "F0012",
+      "rule_id": "SEC-002",
+      "code": "SEC-002.aws-access-key-id",
+      "severity": "high",
+      "confidence": "heuristic",
+      "path": "config/settings.py",
+      "line": 1,
+      "message": "Potential secret (AWS access key ID)."
+    },
+    {
+      "id": "F0013",
+      "rule_id": "SEC-003",
+      "code": "SEC-003.sensitive-file",
+      "severity": "high",
+      "confidence": "heuristic",
+      "path": ".env",
+      "line": null,
+      "message": "File name indicates sensitive content."
+    },
+    {
+      "id": "F0014",
+      "rule_id": "SEC-004",
+      "code": "SEC-004.missing",
+      "severity": "low",
+      "confidence": "deterministic",
+      "path": ".gitignore",
+      "line": null,
+      "message": "No .env pattern in .gitignore."
+    },
+    {
+      "id": "F0015",
+      "rule_id": "SEC-005",
+      "code": "SEC-005.missing",
+      "severity": "low",
+      "confidence": "deterministic",
+      "path": null,
+      "line": null,
+      "message": "No Dependabot or Renovate configuration."
+    },
+    {
+      "id": "F0016",
+      "rule_id": "MNT-002",
+      "code": "MNT-002.missing",
+      "severity": "info",
+      "confidence": "deterministic",
+      "path": null,
+      "line": null,
+      "message": "No non-empty .editorconfig at the repository root."
+    },
+    {
+      "id": "F0017",
+      "rule_id": "MNT-003",
+      "code": "MNT-003.missing",
+      "severity": "info",
+      "confidence": "deterministic",
+      "path": null,
+      "line": null,
+      "message": "No pre-commit, lefthook or husky configuration."
+    },
+    {
+      "id": "F0018",
+      "rule_id": "MNT-004",
+      "code": "MNT-004.missing",
+      "severity": "low",
+      "confidence": "heuristic",
+      "path": null,
+      "line": null,
+      "message": "No lockfile or fully pinned requirements file at the repository root."
+    },
+    {
+      "id": "F0019",
+      "rule_id": "MNT-005",
+      "code": "MNT-005.long-file",
+      "severity": "low",
+      "confidence": "deterministic",
+      "path": "src/app/big.py",
+      "line": null,
+      "message": "File has 1200 lines."
+    },
+    {
+      "id": "F0020",
+      "rule_id": "MNT-006",
+      "code": "MNT-006.missing",
+      "severity": "info",
+      "confidence": "heuristic",
+      "path": null,
+      "line": null,
+      "message": "No type checker configuration or typed-language manifest."
+    }
+  ],
+  "recommendations": [
+    {
+      "rule_id": "SEC-002",
+      "status": "fail",
+      "points_available": 8,
+      "text": "Remove the potential secret from the repository, rotate the credential, and purge it from version-control history if it was ever committed."
+    },
+    {
+      "rule_id": "DOC-005",
+      "status": "fail",
+      "points_available": 4,
+      "text": "Add a LICENSE file containing the full text of the project's license."
+    },
+    {
+      "rule_id": "TST-002",
+      "status": "fail",
+      "points_available": 4,
+      "text": "Increase test coverage of the code base by adding test modules for untested source modules."
+    },
+    {
+      "rule_id": "TST-003",
+      "status": "fail",
+      "points_available": 4,
+      "text": "Configure the test runner explicitly (for example [tool.pytest.ini_options] in pyproject.toml) so tests run consistently for every contributor."
+    },
+    {
+      "rule_id": "SEC-001",
+      "status": "fail",
+      "points_available": 4,
+      "text": "Add a SECURITY.md describing supported versions and how to report vulnerabilities privately."
+    },
+    {
+      "rule_id": "SEC-003",
+      "status": "fail",
+      "points_available": 4,
+      "text": "Remove private keys, credential stores and environment files from the repository, rotate any exposed credentials, and add the patterns to .gitignore."
+    },
+    {
+      "rule_id": "DOC-004",
+      "status": "fail",
+      "points_available": 3,
+      "text": "Add a 'Usage' section to the README with at least one runnable example."
+    },
+    {
+      "rule_id": "CI-003",
+      "status": "fail",
+      "points_available": 3,
+      "text": "Pin every third-party action to a full 40-character commit SHA and record the version in a trailing comment; let dependency-update automation propose updates."
+    },
+    {
+      "rule_id": "DOC-007",
+      "status": "fail",
+      "points_available": 2,
+      "text": "Add a CONTRIBUTING file describing how to set up a development environment, run tests and submit changes."
+    },
+    {
+      "rule_id": "STR-003",
+      "status": "fail",
+      "points_available": 2,
+      "text": "Add a .gitattributes file that normalizes line endings (for example '* text=auto eol=lf') and marks binary files."
+    },
+    {
+      "rule_id": "TST-005",
+      "status": "fail",
+      "points_available": 2,
+      "text": "Measure test coverage (for example with coverage.py or the coverage option of your test runner) and report it in CI."
+    },
+    {
+      "rule_id": "CI-004",
+      "status": "fail",
+      "points_available": 2,
+      "text": "Download scripts to a file, verify a checksum or signature, then execute them; prefer pinned, versioned installers or actions."
+    },
+    {
+      "rule_id": "CI-005",
+      "status": "fail",
+      "points_available": 2,
+      "text": "Automate building distributable artifacts (and, where applicable, publishing releases) in CI."
+    },
+    {
+      "rule_id": "SEC-004",
+      "status": "fail",
+      "points_available": 2,
+      "text": "Add '.env' (and related patterns such as '.env.*') to .gitignore so local environment files are never committed; keep a committed '.env.example' instead."
+    },
+    {
+      "rule_id": "SEC-005",
+      "status": "fail",
+      "points_available": 2,
+      "text": "Enable automated dependency updates (for example Dependabot or Renovate) so vulnerable dependencies are upgraded promptly."
+    },
+    {
+      "rule_id": "MNT-004",
+      "status": "fail",
+      "points_available": 2,
+      "text": "Commit a lockfile (or fully pinned requirements) so builds resolve the same dependency versions."
+    },
+    {
+      "rule_id": "MNT-005",
+      "status": "fail",
+      "points_available": 2,
+      "text": "Split very long source files into smaller, cohesive modules."
+    },
+    {
+      "rule_id": "MNT-002",
+      "status": "fail",
+      "points_available": 1,
+      "text": "Add an .editorconfig file to keep indentation, encoding and line endings consistent across editors."
+    },
+    {
+      "rule_id": "MNT-003",
+      "status": "fail",
+      "points_available": 1,
+      "text": "Configure pre-commit hooks (for example with pre-commit) that run formatting and lint checks before each commit."
+    },
+    {
+      "rule_id": "MNT-006",
+      "status": "fail",
+      "points_available": 1,
+      "text": "Enable a static type checker (for example mypy or Pyright for Python, or TypeScript's strict mode) and run it in CI."
+    }
+  ],
+  "limitations": [
+    "L1. Heuristics can produce false positives and false negatives.",
+    "L2. Secret detection covers only the documented patterns.",
+    "L3. The scan covers the working tree, including untracked and ignored files, and excludes Git history and the index.",
+    "L4. CI inspection uses line patterns. YAML structure and workflow execution are outside its scope.",
+    "L5. Directory-name exclusions can omit legitimate source directories.",
+    "L6. Only the documented filename and test conventions are recognized.",
+    "L7. Content reachable only through links is outside the scan.",
+    "L8. Binary files are outside content inspection. Unsupported encodings provide raw-byte secret matching and line counts only.",
+    "L16. Filenames appear in escaped form and can disclose secrets embedded in names."
+  ],
+  "disclaimer": "This score reflects conformance to RepoAudit's documented hygiene rules only. It is not a measure of software quality, correctness or security. Security-related results are heuristic signals, not verified vulnerabilities; a passing result does not prove the absence of secrets or vulnerabilities."
+}

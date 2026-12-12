@@ -1,0 +1,832 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RepoAudit report 1.0",
+  "description": "Public JSON report. Field and collection order are specified in RepoAudit Specification 9.2 and 9.5.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "repoaudit"
+        },
+        "version": {
+          "const": "0.1.0"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "vcs": {
+          "enum": [
+            "git",
+            null
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "vcs"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "scan": {
+      "$ref": "#/$defs/scan"
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/category"
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      },
+      "minItems": 34,
+      "maxItems": 34
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/recommendation"
+      },
+      "maxItems": 34
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      },
+      "minItems": 9
+    },
+    "disclaimer": {
+      "$ref": "#/$defs/text"
+    }
+  },
+  "required": [
+    "schema_version",
+    "tool",
+    "target",
+    "summary",
+    "scan",
+    "categories",
+    "rules",
+    "findings",
+    "recommendations",
+    "limitations",
+    "disclaimer"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nullableText": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "counter": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "points": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "ruleCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 34
+    },
+    "ruleId": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,3}-[0-9]{3}$"
+    },
+    "categoryId": {
+      "enum": [
+        "documentation",
+        "structure",
+        "testing",
+        "ci_cd",
+        "security",
+        "maintainability"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "deterministic",
+        "heuristic"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "$ref": "#/$defs/points"
+        },
+        "max_score": {
+          "const": 100
+        },
+        "inconclusive_points": {
+          "$ref": "#/$defs/points"
+        },
+        "score_upper_bound": {
+          "$ref": "#/$defs/points"
+        },
+        "threshold": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "threshold_met": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "scan_complete": {
+          "type": "boolean"
+        },
+        "rules_total": {
+          "const": 34
+        },
+        "rules_passed": {
+          "$ref": "#/$defs/ruleCount"
+        },
+        "rules_failed": {
+          "$ref": "#/$defs/ruleCount"
+        },
+        "rules_inconclusive": {
+          "$ref": "#/$defs/ruleCount"
+        }
+      },
+      "required": [
+        "score",
+        "max_score",
+        "inconclusive_points",
+        "score_upper_bound",
+        "threshold",
+        "threshold_met",
+        "scan_complete",
+        "rules_total",
+        "rules_passed",
+        "rules_failed",
+        "rules_inconclusive"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "threshold": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "threshold_met": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "threshold_met": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "scan": {
+      "type": "object",
+      "properties": {
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "offline_file",
+              "unsupported_reparse_point",
+              "depth_limit",
+              "entry_limit",
+              "directory_entry_limit",
+              "permission_denied",
+              "io_error",
+              "file_too_large",
+              "read_budget_exhausted",
+              "changed_during_scan",
+              "name_collision"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "statistics": {
+          "type": "object",
+          "properties": {
+            "directories_listed": {
+              "$ref": "#/$defs/counter"
+            },
+            "files_seen": {
+              "$ref": "#/$defs/counter"
+            },
+            "files_read": {
+              "$ref": "#/$defs/counter"
+            },
+            "bytes_read": {
+              "$ref": "#/$defs/counter"
+            },
+            "binary_files": {
+              "$ref": "#/$defs/counter"
+            },
+            "links_skipped": {
+              "$ref": "#/$defs/counter"
+            },
+            "special_files_skipped": {
+              "$ref": "#/$defs/counter"
+            },
+            "directories_excluded": {
+              "$ref": "#/$defs/counter"
+            }
+          },
+          "required": [
+            "directories_listed",
+            "files_seen",
+            "files_read",
+            "bytes_read",
+            "binary_files",
+            "links_skipped",
+            "special_files_skipped",
+            "directories_excluded"
+          ],
+          "additionalProperties": false
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "max_depth": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_entries": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_directory_entries": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_file_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_total_read_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "binary_sniff_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_secret_hits_per_file": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_findings_per_rule": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_evidence_items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_listed_skips": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "large_file_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_source_lines": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "max_depth",
+            "max_entries",
+            "max_directory_entries",
+            "max_file_bytes",
+            "max_total_read_bytes",
+            "binary_sniff_bytes",
+            "max_secret_hits_per_file",
+            "max_findings_per_rule",
+            "max_evidence_items",
+            "max_listed_skips",
+            "large_file_bytes",
+            "max_source_lines"
+          ],
+          "additionalProperties": false
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/text"
+              },
+              "group": {
+                "enum": [
+                  "version_control",
+                  "virtual_environment",
+                  "dependencies",
+                  "caches",
+                  "generated_artifacts"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "group"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/text"
+              },
+              "reason": {
+                "enum": [
+                  "link_not_followed",
+                  "special_file",
+                  "excluded",
+                  "oversized_binary",
+                  "offline_file",
+                  "unsupported_reparse_point",
+                  "depth_limit",
+                  "entry_limit",
+                  "directory_entry_limit",
+                  "permission_denied",
+                  "io_error",
+                  "file_too_large",
+                  "read_budget_exhausted",
+                  "changed_during_scan",
+                  "name_collision"
+                ]
+              },
+              "detail": {
+                "$ref": "#/$defs/nullableText"
+              }
+            },
+            "required": [
+              "path",
+              "reason",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "skipped_total": {
+          "$ref": "#/$defs/counter"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "malformed_file",
+                  "unsupported_encoding"
+                ]
+              },
+              "path": {
+                "$ref": "#/$defs/text"
+              },
+              "detail": {
+                "$ref": "#/$defs/nullableText"
+              }
+            },
+            "required": [
+              "code",
+              "path",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "complete",
+        "incomplete_reasons",
+        "statistics",
+        "limits",
+        "excluded",
+        "skipped",
+        "skipped_total",
+        "diagnostics"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "complete": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "incomplete_reasons": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "incomplete_reasons": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "category": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/categoryId"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "score": {
+          "$ref": "#/$defs/points"
+        },
+        "max_points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "inconclusive_points": {
+          "$ref": "#/$defs/points"
+        },
+        "rules_passed": {
+          "$ref": "#/$defs/ruleCount"
+        },
+        "rules_failed": {
+          "$ref": "#/$defs/ruleCount"
+        },
+        "rules_inconclusive": {
+          "$ref": "#/$defs/ruleCount"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "score",
+        "max_points",
+        "inconclusive_points",
+        "rules_passed",
+        "rules_failed",
+        "rules_inconclusive"
+      ],
+      "additionalProperties": false
+    },
+    "rule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ruleId"
+        },
+        "category": {
+          "$ref": "#/$defs/categoryId"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "evidence_found",
+            "no_violation",
+            "within_threshold",
+            "evidence_absent",
+            "violation_found",
+            "no_subject",
+            "threshold_not_met",
+            "prerequisite_failed",
+            "evidence_not_inspectable",
+            "prerequisite_inconclusive"
+          ]
+        },
+        "points": {
+          "$ref": "#/$defs/points"
+        },
+        "archetype": {
+          "enum": [
+            "presence",
+            "absence",
+            "measurement"
+          ]
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "prerequisite": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z]{2,3}-[0-9]{3}$"
+        },
+        "summary": {
+          "$ref": "#/$defs/text"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "inconclusive_reasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "offline_file",
+              "unsupported_reparse_point",
+              "depth_limit",
+              "entry_limit",
+              "directory_entry_limit",
+              "permission_denied",
+              "io_error",
+              "file_too_large",
+              "read_budget_exhausted",
+              "changed_during_scan",
+              "name_collision",
+              "link_not_followed",
+              "binary_content",
+              "unsupported_encoding",
+              "malformed_file",
+              "prerequisite_inconclusive"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "recommendation": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "title",
+        "weight",
+        "status",
+        "basis",
+        "points",
+        "archetype",
+        "confidence",
+        "prerequisite",
+        "summary",
+        "evidence",
+        "inconclusive_reasons",
+        "recommendation"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "pass"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "evidence_found",
+                  "no_violation",
+                  "within_threshold"
+                ]
+              },
+              "points": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "recommendation": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "points": {
+                "const": 0
+              },
+              "recommendation": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "inconclusive"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "evidence_not_inspectable",
+                  "prerequisite_inconclusive"
+                ]
+              },
+              "inconclusive_reasons": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "inconclusive_reasons": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "fail"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "evidence_absent",
+                  "violation_found",
+                  "no_subject",
+                  "threshold_not_met",
+                  "prerequisite_failed"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "finding": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^F[0-9]{4,12}$"
+        },
+        "rule_id": {
+          "$ref": "#/$defs/ruleId"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,3}-[0-9]{3}\\.[a-z0-9-]{1,64}$"
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "path": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "message": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "id",
+        "rule_id",
+        "code",
+        "severity",
+        "confidence",
+        "path",
+        "line",
+        "message"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "path": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "line": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "recommendation": {
+      "type": "object",
+      "properties": {
+        "rule_id": {
+          "$ref": "#/$defs/ruleId"
+        },
+        "status": {
+          "enum": [
+            "fail",
+            "inconclusive"
+          ]
+        },
+        "points_available": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "rule_id",
+        "status",
+        "points_available",
+        "text"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

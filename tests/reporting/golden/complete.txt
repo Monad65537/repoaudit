@@ -1,0 +1,190 @@
+RepoAudit 0.1.0 - repository hygiene report
+Target: repo
+Score: 100/100 (inconclusive: 0 points, upper bound 100)
+Scan: complete
+Report schema: 1.0 | VCS: none
+
+Categories
+  Documentation            20/20 (upper bound 20, 7 pass, 0 fail, 0 inconclusive)
+  Repository structure     15/15 (upper bound 15, 6 pass, 0 fail, 0 inconclusive)
+  Testing                  20/20 (upper bound 20, 5 pass, 0 fail, 0 inconclusive)
+  CI/CD                    15/15 (upper bound 15, 5 pass, 0 fail, 0 inconclusive)
+  Security hygiene         20/20 (upper bound 20, 5 pass, 0 fail, 0 inconclusive)
+  Maintainability          10/10 (upper bound 10, 6 pass, 0 fail, 0 inconclusive)
+
+Rules
+  PASS  DOC-001  README file present at root                                  4/4
+        A README file is present at the repository root.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: README.md
+  PASS  DOC-002  README has substantive content                               2/2
+        The README contains 401 non-whitespace characters.
+        Basis: evidence_found (presence, heuristic), prerequisite DOC-001
+        Evidence: README.md
+  PASS  DOC-003  README documents installation                                3/3
+        The README has a heading about installation.
+        Basis: evidence_found (presence, heuristic), prerequisite DOC-001
+        Evidence: README.md
+  PASS  DOC-004  README documents usage                                       3/3
+        The README has a heading about usage.
+        Basis: evidence_found (presence, heuristic), prerequisite DOC-001
+        Evidence: README.md
+  PASS  DOC-005  License file present with content                            4/4
+        A license file with content is present.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: LICENSE
+  PASS  DOC-006  Changelog present                                            2/2
+        A changelog is present.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: CHANGELOG.md
+  PASS  DOC-007  Contribution guide present                                   2/2
+        A contribution guide is present.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: CONTRIBUTING.md
+  PASS  STR-001  Git ignore file defines patterns                             3/3
+        The .gitignore file defines patterns.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: .gitignore
+  PASS  STR-002  Project manifest present at root                             4/4
+        A project manifest is present at the repository root.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: pyproject.toml
+  PASS  STR-003  Git attributes file defines rules                            2/2
+        The .gitattributes file defines rules.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: .gitattributes
+  PASS  STR-004  No files larger than 10 MiB                                  2/2
+        No file exceeds 10485760 bytes.
+        Basis: no_violation (absence, deterministic)
+  PASS  STR-005  File names are portable across platforms                     2/2
+        All file names are portable.
+        Basis: no_violation (absence, deterministic)
+  PASS  STR-006  Root directory is not cluttered                              2/2
+        The repository root contains 7 non-hidden file(s).
+        Basis: within_threshold (measurement, deterministic)
+  PASS  TST-001  Test files present                                           6/6
+        1 test file(s) found.
+        Basis: evidence_found (presence, heuristic)
+        Evidence: tests/test_core.py
+  PASS  TST-002  Test-to-source file ratio of at least 10 percent             4/4
+        1 test file(s) for 2 non-test source file(s); at least 1 required.
+        Basis: within_threshold (measurement, heuristic)
+  PASS  TST-003  Test runner configuration present                            4/4
+        Test runner configuration is present.
+        Basis: evidence_found (presence, heuristic)
+        Evidence: pyproject.toml
+  PASS  TST-004  CI runs automated tests                                      4/4
+        A test-command pattern was found in CI files.
+        Basis: evidence_found (presence, heuristic), prerequisite CI-001
+        Evidence: .github/workflows/ci.yml
+  PASS  TST-005  Test coverage measurement configured                         2/2
+        Test coverage measurement is configured.
+        Basis: evidence_found (presence, heuristic)
+        Evidence: .github/workflows/ci.yml, pyproject.toml
+  PASS  CI-001  CI configuration present                                     5/5
+        CI configuration is present.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: .github/workflows/ci.yml
+  PASS  CI-002  CI runs static analysis                                      3/3
+        A static-analysis command pattern was found in CI files.
+        Basis: evidence_found (presence, heuristic), prerequisite CI-001
+        Evidence: .github/workflows/ci.yml
+  PASS  CI-003  CI action references pinned to commit SHAs                   3/3
+        No unpinned action reference(s) found in CI files.
+        Basis: no_violation (absence, heuristic), prerequisite CI-001
+        Evidence: .github/workflows/ci.yml
+  PASS  CI-004  CI does not pipe remote scripts into a shell                 2/2
+        No pipe-to-shell command(s) found in CI files.
+        Basis: no_violation (absence, heuristic), prerequisite CI-001
+        Evidence: .github/workflows/ci.yml
+  PASS  CI-005  Build or release automation present                          2/2
+        A build or release configuration or command pattern was found.
+        Basis: evidence_found (presence, heuristic), prerequisite CI-001
+        Evidence: .github/workflows/ci.yml
+  PASS  SEC-001  Security policy present                                      4/4
+        A security policy is present.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: SECURITY.md
+  PASS  SEC-002  No potential secrets detected                                8/8
+        No potential secret was found in 16 text file(s).
+        Basis: no_violation (absence, heuristic)
+  PASS  SEC-003  No sensitive files present                                   4/4
+        No sensitive files were found.
+        Basis: no_violation (absence, heuristic)
+  PASS  SEC-004  Git ignore file excludes environment files                   2/2
+        The .gitignore file excludes environment files.
+        Basis: evidence_found (presence, deterministic), prerequisite STR-001
+        Evidence: .gitignore
+  PASS  SEC-005  Dependency update automation configured                      2/2
+        Dependency update automation is configured.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: .github/dependabot.yml
+  PASS  MNT-001  Linter or formatter configured                               3/3
+        A linter or formatter is configured.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: pyproject.toml
+  PASS  MNT-002  EditorConfig present                                         1/1
+        An EditorConfig file is present.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: .editorconfig
+  PASS  MNT-003  Pre-commit hook framework configured                         1/1
+        A pre-commit hook framework is configured.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: .pre-commit-config.yaml
+  PASS  MNT-004  Dependency lockfile present                                  2/2
+        Dependency versions are locked.
+        Basis: evidence_found (presence, heuristic)
+        Evidence: uv.lock
+  PASS  MNT-005  No source file exceeds 1,000 lines                           2/2
+        No source file exceeds 1000 lines.
+        Basis: no_violation (absence, deterministic)
+  PASS  MNT-006  Static type checking configured                              1/1
+        Static type checking is configured.
+        Basis: evidence_found (presence, heuristic)
+        Evidence: pyproject.toml
+
+Findings
+  None.
+
+Recommendations
+  None.
+
+Scan details
+  directories_listed: 6
+  files_seen: 16
+  files_read: 16
+  bytes_read: 2032
+  binary_files: 0
+  links_skipped: 0
+  special_files_skipped: 0
+  directories_excluded: 0
+  Limits
+    max_depth: 32
+    max_entries: 50000
+    max_directory_entries: 10000
+    max_file_bytes: 2097152
+    max_total_read_bytes: 67108864
+    binary_sniff_bytes: 8192
+    max_secret_hits_per_file: 100
+    max_findings_per_rule: 50
+    max_evidence_items: 20
+    max_listed_skips: 500
+    large_file_bytes: 10485760
+    max_source_lines: 1000
+  Exclusions (0)
+  Skips (0 shown of 0)
+  Diagnostics (0)
+
+Limitations
+  - L1. Heuristics can produce false positives and false negatives.
+  - L2. Secret detection covers only the documented patterns.
+  - L3. The scan covers the working tree, including untracked and ignored files, and excludes Git history and the index.
+  - L4. CI inspection uses line patterns. YAML structure and workflow execution are outside its scope.
+  - L5. Directory-name exclusions can omit legitimate source directories.
+  - L6. Only the documented filename and test conventions are recognized.
+  - L7. Content reachable only through links is outside the scan.
+  - L8. Binary files are outside content inspection. Unsupported encodings provide raw-byte secret matching and line counts only.
+  - L16. Filenames appear in escaped form and can disclose secrets embedded in names.
+
+Disclaimer
+  This score reflects conformance to RepoAudit's documented hygiene rules only. It is not a measure of software quality, correctness or security. Security-related results are heuristic signals, not verified vulnerabilities; a passing result does not prove the absence of secrets or vulnerabilities.

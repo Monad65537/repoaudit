@@ -1,0 +1,229 @@
+RepoAudit 0.1.0 - repository hygiene report
+Target: repo
+Score: 0/100 (inconclusive: 0 points, upper bound 0)
+Scan: complete
+Report schema: 1.0 | VCS: none
+
+Categories
+  Documentation             0/20 (upper bound 0, 0 pass, 7 fail, 0 inconclusive)
+  Repository structure      0/15 (upper bound 0, 0 pass, 6 fail, 0 inconclusive)
+  Testing                   0/20 (upper bound 0, 0 pass, 5 fail, 0 inconclusive)
+  CI/CD                     0/15 (upper bound 0, 0 pass, 5 fail, 0 inconclusive)
+  Security hygiene          0/20 (upper bound 0, 0 pass, 5 fail, 0 inconclusive)
+  Maintainability           0/10 (upper bound 0, 0 pass, 6 fail, 0 inconclusive)
+
+Rules
+  FAIL  DOC-001  README file present at root                                  0/4
+        No README file was found at the repository root.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  DOC-002  README has substantive content                               0/2
+        Prerequisite DOC-001 is not satisfied.
+        Basis: prerequisite_failed (presence, heuristic), prerequisite DOC-001
+  FAIL  DOC-003  README documents installation                                0/3
+        Prerequisite DOC-001 is not satisfied.
+        Basis: prerequisite_failed (presence, heuristic), prerequisite DOC-001
+  FAIL  DOC-004  README documents usage                                       0/3
+        Prerequisite DOC-001 is not satisfied.
+        Basis: prerequisite_failed (presence, heuristic), prerequisite DOC-001
+  FAIL  DOC-005  License file present with content                            0/4
+        No license file was found at the repository root.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  DOC-006  Changelog present                                            0/2
+        No non-empty changelog was found in the root or docs/.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  DOC-007  Contribution guide present                                   0/2
+        No non-empty contribution guide was found in the root, docs/ or .github/.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  STR-001  Git ignore file defines patterns                             0/3
+        No .gitignore file was found at the repository root.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  STR-002  Project manifest present at root                             0/4
+        No project manifest was found at the repository root.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  STR-003  Git attributes file defines rules                            0/2
+        No .gitattributes file was found at the repository root.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  STR-004  No files larger than 10 MiB                                  0/2
+        The repository contains no files.
+        Basis: no_subject (absence, deterministic)
+  FAIL  STR-005  File names are portable across platforms                     0/2
+        The repository contains no entries.
+        Basis: no_subject (absence, deterministic)
+  FAIL  STR-006  Root directory is not cluttered                              0/2
+        The repository root contains no non-hidden files.
+        Basis: no_subject (measurement, deterministic)
+  FAIL  TST-001  Test files present                                           0/6
+        No test files were found.
+        Basis: evidence_absent (presence, heuristic)
+  FAIL  TST-002  Test-to-source file ratio of at least 10 percent             0/4
+        0 test file(s) for 0 non-test source file(s); at least 1 required.
+        Basis: threshold_not_met (measurement, heuristic)
+  FAIL  TST-003  Test runner configuration present                            0/4
+        No test runner configuration was found.
+        Basis: evidence_absent (presence, heuristic)
+  FAIL  TST-004  CI runs automated tests                                      0/4
+        Prerequisite CI-001 is not satisfied.
+        Basis: prerequisite_failed (presence, heuristic), prerequisite CI-001
+  FAIL  TST-005  Test coverage measurement configured                         0/2
+        No test coverage configuration was found.
+        Basis: evidence_absent (presence, heuristic)
+  FAIL  CI-001  CI configuration present                                     0/5
+        No non-empty CI configuration file was found.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  CI-002  CI runs static analysis                                      0/3
+        Prerequisite CI-001 is not satisfied.
+        Basis: prerequisite_failed (presence, heuristic), prerequisite CI-001
+  FAIL  CI-003  CI action references pinned to commit SHAs                   0/3
+        Prerequisite CI-001 is not satisfied.
+        Basis: prerequisite_failed (absence, heuristic), prerequisite CI-001
+  FAIL  CI-004  CI does not pipe remote scripts into a shell                 0/2
+        Prerequisite CI-001 is not satisfied.
+        Basis: prerequisite_failed (absence, heuristic), prerequisite CI-001
+  FAIL  CI-005  Build or release automation present                          0/2
+        Prerequisite CI-001 is not satisfied.
+        Basis: prerequisite_failed (presence, heuristic), prerequisite CI-001
+  FAIL  SEC-001  Security policy present                                      0/4
+        No non-empty security policy was found in the root, docs/ or .github/.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  SEC-002  No potential secrets detected                                0/8
+        The repository contains no text files.
+        Basis: no_subject (absence, heuristic)
+  FAIL  SEC-003  No sensitive files present                                   0/4
+        The repository contains no files.
+        Basis: no_subject (absence, heuristic)
+  FAIL  SEC-004  Git ignore file excludes environment files                   0/2
+        Prerequisite STR-001 is not satisfied.
+        Basis: prerequisite_failed (presence, deterministic), prerequisite STR-001
+  FAIL  SEC-005  Dependency update automation configured                      0/2
+        No dependency update automation configuration was found.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  MNT-001  Linter or formatter configured                               0/3
+        No linter or formatter configuration was found.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  MNT-002  EditorConfig present                                         0/1
+        No non-empty .editorconfig file was found at the repository root.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  MNT-003  Pre-commit hook framework configured                         0/1
+        No pre-commit hook configuration was found.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  MNT-004  Dependency lockfile present                                  0/2
+        No lockfile or fully pinned requirements file was found.
+        Basis: evidence_absent (presence, heuristic)
+  FAIL  MNT-005  No source file exceeds 1,000 lines                           0/2
+        The repository contains no source files.
+        Basis: no_subject (absence, deterministic)
+  FAIL  MNT-006  Static type checking configured                              0/1
+        No static type checker configuration was found.
+        Basis: evidence_absent (presence, heuristic)
+
+Findings
+  [medium] DOC-001 No README file at the repository root. (deterministic, F0001, DOC-001.missing)
+  [low] DOC-002 Prerequisite DOC-001 is not satisfied. (heuristic, F0002, DOC-002.prerequisite)
+  [low] DOC-003 Prerequisite DOC-001 is not satisfied. (heuristic, F0003, DOC-003.prerequisite)
+  [low] DOC-004 Prerequisite DOC-001 is not satisfied. (heuristic, F0004, DOC-004.prerequisite)
+  [medium] DOC-005 No license file at the repository root. (deterministic, F0005, DOC-005.missing)
+  [low] DOC-006 No non-empty changelog in the root or docs/. (deterministic, F0006, DOC-006.missing)
+  [low] DOC-007 No non-empty contribution guide in the root, docs/ or .github/. (deterministic, F0007, DOC-007.missing)
+  [medium] STR-001 No .gitignore file at the repository root. (deterministic, F0008, STR-001.missing)
+  [medium] STR-002 No project manifest at the repository root. (deterministic, F0009, STR-002.missing)
+  [low] STR-003 No .gitattributes file at the repository root. (deterministic, F0010, STR-003.missing)
+  [info] STR-004 No files to check. (deterministic, F0011, STR-004.no-subject)
+  [info] STR-005 No names to check. (deterministic, F0012, STR-005.no-subject)
+  [info] STR-006 No non-hidden files in the repository root. (deterministic, F0013, STR-006.no-subject)
+  [medium] TST-001 No test files in the repository. (heuristic, F0014, TST-001.missing)
+  [low] TST-002 T=0, S=0; at least 1 test file(s) required. (heuristic, F0015, TST-002.low-ratio)
+  [low] TST-003 No test runner configuration in the repository root. (heuristic, F0016, TST-003.missing)
+  [medium] TST-004 Prerequisite CI-001 is not satisfied. (heuristic, F0017, TST-004.prerequisite)
+  [low] TST-005 No coverage configuration or coverage command found. (heuristic, F0018, TST-005.missing)
+  [medium] CI-001 No non-empty CI configuration file. (deterministic, F0019, CI-001.missing)
+  [low] CI-002 Prerequisite CI-001 is not satisfied. (heuristic, F0020, CI-002.prerequisite)
+  [medium] CI-003 Prerequisite CI-001 is not satisfied. (heuristic, F0021, CI-003.prerequisite)
+  [medium] CI-004 Prerequisite CI-001 is not satisfied. (heuristic, F0022, CI-004.prerequisite)
+  [low] CI-005 Prerequisite CI-001 is not satisfied. (heuristic, F0023, CI-005.prerequisite)
+  [medium] SEC-001 No non-empty security policy in the root, docs/ or .github/. (deterministic, F0024, SEC-001.missing)
+  [info] SEC-002 No text files to scan. (heuristic, F0025, SEC-002.no-subject)
+  [info] SEC-003 No files to check. (heuristic, F0026, SEC-003.no-subject)
+  [low] SEC-004 Prerequisite STR-001 is not satisfied. (deterministic, F0027, SEC-004.prerequisite)
+  [low] SEC-005 No Dependabot or Renovate configuration. (deterministic, F0028, SEC-005.missing)
+  [low] MNT-001 No linter or formatter configuration in the repository root. (deterministic, F0029, MNT-001.missing)
+  [info] MNT-002 No non-empty .editorconfig at the repository root. (deterministic, F0030, MNT-002.missing)
+  [info] MNT-003 No pre-commit, lefthook or husky configuration. (deterministic, F0031, MNT-003.missing)
+  [low] MNT-004 No lockfile or fully pinned requirements file at the repository root. (heuristic, F0032, MNT-004.missing)
+  [info] MNT-005 No source files to check. (deterministic, F0033, MNT-005.no-subject)
+  [info] MNT-006 No type checker configuration or typed-language manifest. (heuristic, F0034, MNT-006.missing)
+
+Recommendations
+  1. [SEC-002, 8 points] Remove the potential secret from the repository, rotate the credential, and purge it from version-control history if it was ever committed.
+  2. [TST-001, 6 points] Add automated tests in a dedicated tests/ directory using the standard test framework for the project's language.
+  3. [CI-001, 5 points] Add a continuous integration workflow that runs on every push and pull request.
+  4. [DOC-001, 4 points] Add a README file at the repository root that explains what the project does, how to install it and how to use it.
+  5. [DOC-005, 4 points] Add a LICENSE file containing the full text of the project's license.
+  6. [STR-002, 4 points] Add a standard project manifest (for example pyproject.toml, package.json, Cargo.toml or go.mod) that declares metadata and dependencies.
+  7. [TST-002, 4 points] Increase test coverage of the code base by adding test modules for untested source modules.
+  8. [TST-003, 4 points] Configure the test runner explicitly (for example [tool.pytest.ini_options] in pyproject.toml) so tests run consistently for every contributor.
+  9. [TST-004, 4 points] Add a CI step that runs the full automated test suite on every push and pull request.
+  10. [SEC-001, 4 points] Add a SECURITY.md describing supported versions and how to report vulnerabilities privately.
+  11. [SEC-003, 4 points] Remove private keys, credential stores and environment files from the repository, rotate any exposed credentials, and add the patterns to .gitignore.
+  12. [DOC-003, 3 points] Add an 'Installation' section to the README describing supported platforms, prerequisites and installation commands.
+  13. [DOC-004, 3 points] Add a 'Usage' section to the README with at least one runnable example.
+  14. [STR-001, 3 points] Add a .gitignore file that excludes build outputs, caches, virtual environments and local configuration.
+  15. [CI-002, 3 points] Run a linter, formatter check or type checker in CI.
+  16. [CI-003, 3 points] Pin every third-party action to a full 40-character commit SHA and record the version in a trailing comment; let dependency-update automation propose updates.
+  17. [MNT-001, 3 points] Configure a linter and formatter (for example Ruff, ESLint with Prettier, golangci-lint or rustfmt) and commit the configuration.
+  18. [DOC-002, 2 points] Expand the README with a project description, installation steps, usage examples and links to further documentation.
+  19. [DOC-006, 2 points] Add a CHANGELOG file that records notable changes for each release.
+  20. [DOC-007, 2 points] Add a CONTRIBUTING file describing how to set up a development environment, run tests and submit changes.
+  21. [STR-003, 2 points] Add a .gitattributes file that normalizes line endings (for example '* text=auto eol=lf') and marks binary files.
+  22. [STR-004, 2 points] Remove large files from the repository or store them with a dedicated large-file mechanism such as Git LFS or release assets.
+  23. [STR-005, 2 points] Rename files so they are valid and distinct on Windows, macOS and Linux.
+  24. [STR-006, 2 points] Move auxiliary files from the repository root into dedicated directories such as docs/, scripts/ or config/.
+  25. [TST-005, 2 points] Measure test coverage (for example with coverage.py or the coverage option of your test runner) and report it in CI.
+  26. [CI-004, 2 points] Download scripts to a file, verify a checksum or signature, then execute them; prefer pinned, versioned installers or actions.
+  27. [CI-005, 2 points] Automate building distributable artifacts (and, where applicable, publishing releases) in CI.
+  28. [SEC-004, 2 points] Add '.env' (and related patterns such as '.env.*') to .gitignore so local environment files are never committed; keep a committed '.env.example' instead.
+  29. [SEC-005, 2 points] Enable automated dependency updates (for example Dependabot or Renovate) so vulnerable dependencies are upgraded promptly.
+  30. [MNT-004, 2 points] Commit a lockfile (or fully pinned requirements) so builds resolve the same dependency versions.
+  31. [MNT-005, 2 points] Split very long source files into smaller, cohesive modules.
+  32. [MNT-002, 1 points] Add an .editorconfig file to keep indentation, encoding and line endings consistent across editors.
+  33. [MNT-003, 1 points] Configure pre-commit hooks (for example with pre-commit) that run formatting and lint checks before each commit.
+  34. [MNT-006, 1 points] Enable a static type checker (for example mypy or Pyright for Python, or TypeScript's strict mode) and run it in CI.
+
+Scan details
+  directories_listed: 1
+  files_seen: 0
+  files_read: 0
+  bytes_read: 0
+  binary_files: 0
+  links_skipped: 0
+  special_files_skipped: 0
+  directories_excluded: 0
+  Limits
+    max_depth: 32
+    max_entries: 50000
+    max_directory_entries: 10000
+    max_file_bytes: 2097152
+    max_total_read_bytes: 67108864
+    binary_sniff_bytes: 8192
+    max_secret_hits_per_file: 100
+    max_findings_per_rule: 50
+    max_evidence_items: 20
+    max_listed_skips: 500
+    large_file_bytes: 10485760
+    max_source_lines: 1000
+  Exclusions (0)
+  Skips (0 shown of 0)
+  Diagnostics (0)
+
+Limitations
+  - L1. Heuristics can produce false positives and false negatives.
+  - L2. Secret detection covers only the documented patterns.
+  - L3. The scan covers the working tree, including untracked and ignored files, and excludes Git history and the index.
+  - L4. CI inspection uses line patterns. YAML structure and workflow execution are outside its scope.
+  - L5. Directory-name exclusions can omit legitimate source directories.
+  - L6. Only the documented filename and test conventions are recognized.
+  - L7. Content reachable only through links is outside the scan.
+  - L8. Binary files are outside content inspection. Unsupported encodings provide raw-byte secret matching and line counts only.
+  - L16. Filenames appear in escaped form and can disclose secrets embedded in names.
+
+Disclaimer
+  This score reflects conformance to RepoAudit's documented hygiene rules only. It is not a measure of software quality, correctness or security. Security-related results are heuristic signals, not verified vulnerabilities; a passing result does not prove the absence of secrets or vulnerabilities.

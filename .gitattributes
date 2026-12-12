@@ -1,0 +1,13 @@
+# Normalize all text files to LF in the repository and in working trees, regardless of
+# core.autocrlf, so that byte-for-byte comparisons (golden reports) are platform independent.
+* text=auto eol=lf
+tests/reporting/golden/** text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.gz binary
+*.whl binary

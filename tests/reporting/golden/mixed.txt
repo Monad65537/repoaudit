@@ -1,0 +1,212 @@
+RepoAudit 0.1.0 - repository hygiene report
+Target: repo
+Score: 45/100 (inconclusive: 0 points, upper bound 45)
+Scan: complete
+Report schema: 1.0 | VCS: none
+
+Categories
+  Documentation            11/20 (upper bound 11, 4 pass, 3 fail, 0 inconclusive)
+  Repository structure     13/15 (upper bound 13, 5 pass, 1 fail, 0 inconclusive)
+  Testing                  10/20 (upper bound 10, 2 pass, 3 fail, 0 inconclusive)
+  CI/CD                     8/15 (upper bound 8, 2 pass, 3 fail, 0 inconclusive)
+  Security hygiene          0/20 (upper bound 0, 0 pass, 5 fail, 0 inconclusive)
+  Maintainability           3/10 (upper bound 3, 1 pass, 5 fail, 0 inconclusive)
+
+Rules
+  PASS  DOC-001  README file present at root                                  4/4
+        A README file is present at the repository root.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: README.md
+  PASS  DOC-002  README has substantive content                               2/2
+        The README contains 394 non-whitespace characters.
+        Basis: evidence_found (presence, heuristic), prerequisite DOC-001
+        Evidence: README.md
+  PASS  DOC-003  README documents installation                                3/3
+        The README has a heading about installation.
+        Basis: evidence_found (presence, heuristic), prerequisite DOC-001
+        Evidence: README.md
+  FAIL  DOC-004  README documents usage                                       0/3
+        No README heading about usage was found.
+        Basis: evidence_absent (presence, heuristic), prerequisite DOC-001
+  FAIL  DOC-005  License file present with content                            0/4
+        No license file was found at the repository root.
+        Basis: evidence_absent (presence, deterministic)
+  PASS  DOC-006  Changelog present                                            2/2
+        A changelog is present.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: CHANGELOG.md
+  FAIL  DOC-007  Contribution guide present                                   0/2
+        No non-empty contribution guide was found in the root, docs/ or .github/.
+        Basis: evidence_absent (presence, deterministic)
+  PASS  STR-001  Git ignore file defines patterns                             3/3
+        The .gitignore file defines patterns.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: .gitignore
+  PASS  STR-002  Project manifest present at root                             4/4
+        A project manifest is present at the repository root.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: pyproject.toml
+  FAIL  STR-003  Git attributes file defines rules                            0/2
+        No .gitattributes file was found at the repository root.
+        Basis: evidence_absent (presence, deterministic)
+  PASS  STR-004  No files larger than 10 MiB                                  2/2
+        No file exceeds 10485760 bytes.
+        Basis: no_violation (absence, deterministic)
+  PASS  STR-005  File names are portable across platforms                     2/2
+        All file names are portable.
+        Basis: no_violation (absence, deterministic)
+  PASS  STR-006  Root directory is not cluttered                              2/2
+        The repository root contains 3 non-hidden file(s).
+        Basis: within_threshold (measurement, deterministic)
+  PASS  TST-001  Test files present                                           6/6
+        1 test file(s) found.
+        Basis: evidence_found (presence, heuristic)
+        Evidence: tests/test_main.py
+  FAIL  TST-002  Test-to-source file ratio of at least 10 percent             0/4
+        1 test file(s) for 11 non-test source file(s); at least 2 required.
+        Basis: threshold_not_met (measurement, heuristic)
+  FAIL  TST-003  Test runner configuration present                            0/4
+        No test runner configuration was found.
+        Basis: evidence_absent (presence, heuristic)
+  PASS  TST-004  CI runs automated tests                                      4/4
+        A test-command pattern was found in CI files.
+        Basis: evidence_found (presence, heuristic), prerequisite CI-001
+        Evidence: .github/workflows/ci.yml
+  FAIL  TST-005  Test coverage measurement configured                         0/2
+        No test coverage configuration was found.
+        Basis: evidence_absent (presence, heuristic)
+  PASS  CI-001  CI configuration present                                     5/5
+        CI configuration is present.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: .github/workflows/ci.yml
+  PASS  CI-002  CI runs static analysis                                      3/3
+        A static-analysis command pattern was found in CI files.
+        Basis: evidence_found (presence, heuristic), prerequisite CI-001
+        Evidence: .github/workflows/ci.yml
+  FAIL  CI-003  CI action references pinned to commit SHAs                   0/3
+        1 unpinned action reference(s) found in CI files.
+        Basis: violation_found (absence, heuristic), prerequisite CI-001
+  FAIL  CI-004  CI does not pipe remote scripts into a shell                 0/2
+        1 pipe-to-shell command(s) found in CI files.
+        Basis: violation_found (absence, heuristic), prerequisite CI-001
+  FAIL  CI-005  Build or release automation present                          0/2
+        No build or release automation was found.
+        Basis: evidence_absent (presence, heuristic), prerequisite CI-001
+  FAIL  SEC-001  Security policy present                                      0/4
+        No non-empty security policy was found in the root, docs/ or .github/.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  SEC-002  No potential secrets detected                                0/8
+        1 potential secret(s) found.
+        Basis: violation_found (absence, heuristic)
+  FAIL  SEC-003  No sensitive files present                                   0/4
+        1 sensitive file(s) found.
+        Basis: violation_found (absence, heuristic)
+  FAIL  SEC-004  Git ignore file excludes environment files                   0/2
+        The .gitignore file does not exclude environment files.
+        Basis: evidence_absent (presence, deterministic), prerequisite STR-001
+  FAIL  SEC-005  Dependency update automation configured                      0/2
+        No dependency update automation configuration was found.
+        Basis: evidence_absent (presence, deterministic)
+  PASS  MNT-001  Linter or formatter configured                               3/3
+        A linter or formatter is configured.
+        Basis: evidence_found (presence, deterministic)
+        Evidence: pyproject.toml
+  FAIL  MNT-002  EditorConfig present                                         0/1
+        No non-empty .editorconfig file was found at the repository root.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  MNT-003  Pre-commit hook framework configured                         0/1
+        No pre-commit hook configuration was found.
+        Basis: evidence_absent (presence, deterministic)
+  FAIL  MNT-004  Dependency lockfile present                                  0/2
+        No lockfile or fully pinned requirements file was found.
+        Basis: evidence_absent (presence, heuristic)
+  FAIL  MNT-005  No source file exceeds 1,000 lines                           0/2
+        1 source file(s) exceed 1000 lines.
+        Basis: violation_found (absence, deterministic)
+  FAIL  MNT-006  Static type checking configured                              0/1
+        No static type checker configuration was found.
+        Basis: evidence_absent (presence, heuristic)
+
+Findings
+  [low] DOC-004 README.md README has no heading about usage. (heuristic, F0001, DOC-004.missing)
+  [medium] DOC-005 No license file at the repository root. (deterministic, F0002, DOC-005.missing)
+  [low] DOC-007 No non-empty contribution guide in the root, docs/ or .github/. (deterministic, F0003, DOC-007.missing)
+  [low] STR-003 No .gitattributes file at the repository root. (deterministic, F0004, STR-003.missing)
+  [low] TST-002 T=1, S=11; at least 2 test file(s) required. (heuristic, F0005, TST-002.low-ratio)
+  [low] TST-003 No test runner configuration in the repository root. (heuristic, F0006, TST-003.missing)
+  [low] TST-005 No coverage configuration or coverage command found. (heuristic, F0007, TST-005.missing)
+  [medium] CI-003 .github/workflows/ci.yml:1 Action reference is not pinned to a commit SHA. (heuristic, F0008, CI-003.unpinned-action)
+  [medium] CI-004 .github/workflows/ci.yml:4 Remote script is piped into a shell. (heuristic, F0009, CI-004.pipe-to-shell)
+  [low] CI-005 No build or release step in CI and no release configuration. (heuristic, F0010, CI-005.missing)
+  [medium] SEC-001 No non-empty security policy in the root, docs/ or .github/. (deterministic, F0011, SEC-001.missing)
+  [high] SEC-002 config/settings.py:1 Potential secret (AWS access key ID). (heuristic, F0012, SEC-002.aws-access-key-id)
+  [high] SEC-003 .env File name indicates sensitive content. (heuristic, F0013, SEC-003.sensitive-file)
+  [low] SEC-004 .gitignore No .env pattern in .gitignore. (deterministic, F0014, SEC-004.missing)
+  [low] SEC-005 No Dependabot or Renovate configuration. (deterministic, F0015, SEC-005.missing)
+  [info] MNT-002 No non-empty .editorconfig at the repository root. (deterministic, F0016, MNT-002.missing)
+  [info] MNT-003 No pre-commit, lefthook or husky configuration. (deterministic, F0017, MNT-003.missing)
+  [low] MNT-004 No lockfile or fully pinned requirements file at the repository root. (heuristic, F0018, MNT-004.missing)
+  [low] MNT-005 src/app/big.py File has 1200 lines. (deterministic, F0019, MNT-005.long-file)
+  [info] MNT-006 No type checker configuration or typed-language manifest. (heuristic, F0020, MNT-006.missing)
+
+Recommendations
+  1. [SEC-002, 8 points] Remove the potential secret from the repository, rotate the credential, and purge it from version-control history if it was ever committed.
+  2. [DOC-005, 4 points] Add a LICENSE file containing the full text of the project's license.
+  3. [TST-002, 4 points] Increase test coverage of the code base by adding test modules for untested source modules.
+  4. [TST-003, 4 points] Configure the test runner explicitly (for example [tool.pytest.ini_options] in pyproject.toml) so tests run consistently for every contributor.
+  5. [SEC-001, 4 points] Add a SECURITY.md describing supported versions and how to report vulnerabilities privately.
+  6. [SEC-003, 4 points] Remove private keys, credential stores and environment files from the repository, rotate any exposed credentials, and add the patterns to .gitignore.
+  7. [DOC-004, 3 points] Add a 'Usage' section to the README with at least one runnable example.
+  8. [CI-003, 3 points] Pin every third-party action to a full 40-character commit SHA and record the version in a trailing comment; let dependency-update automation propose updates.
+  9. [DOC-007, 2 points] Add a CONTRIBUTING file describing how to set up a development environment, run tests and submit changes.
+  10. [STR-003, 2 points] Add a .gitattributes file that normalizes line endings (for example '* text=auto eol=lf') and marks binary files.
+  11. [TST-005, 2 points] Measure test coverage (for example with coverage.py or the coverage option of your test runner) and report it in CI.
+  12. [CI-004, 2 points] Download scripts to a file, verify a checksum or signature, then execute them; prefer pinned, versioned installers or actions.
+  13. [CI-005, 2 points] Automate building distributable artifacts (and, where applicable, publishing releases) in CI.
+  14. [SEC-004, 2 points] Add '.env' (and related patterns such as '.env.*') to .gitignore so local environment files are never committed; keep a committed '.env.example' instead.
+  15. [SEC-005, 2 points] Enable automated dependency updates (for example Dependabot or Renovate) so vulnerable dependencies are upgraded promptly.
+  16. [MNT-004, 2 points] Commit a lockfile (or fully pinned requirements) so builds resolve the same dependency versions.
+  17. [MNT-005, 2 points] Split very long source files into smaller, cohesive modules.
+  18. [MNT-002, 1 points] Add an .editorconfig file to keep indentation, encoding and line endings consistent across editors.
+  19. [MNT-003, 1 points] Configure pre-commit hooks (for example with pre-commit) that run formatting and lint checks before each commit.
+  20. [MNT-006, 1 points] Enable a static type checker (for example mypy or Pyright for Python, or TypeScript's strict mode) and run it in CI.
+
+Scan details
+  directories_listed: 7
+  files_seen: 18
+  files_read: 18
+  bytes_read: 7945
+  binary_files: 0
+  links_skipped: 0
+  special_files_skipped: 0
+  directories_excluded: 0
+  Limits
+    max_depth: 32
+    max_entries: 50000
+    max_directory_entries: 10000
+    max_file_bytes: 2097152
+    max_total_read_bytes: 67108864
+    binary_sniff_bytes: 8192
+    max_secret_hits_per_file: 100
+    max_findings_per_rule: 50
+    max_evidence_items: 20
+    max_listed_skips: 500
+    large_file_bytes: 10485760
+    max_source_lines: 1000
+  Exclusions (0)
+  Skips (0 shown of 0)
+  Diagnostics (0)
+
+Limitations
+  - L1. Heuristics can produce false positives and false negatives.
+  - L2. Secret detection covers only the documented patterns.
+  - L3. The scan covers the working tree, including untracked and ignored files, and excludes Git history and the index.
+  - L4. CI inspection uses line patterns. YAML structure and workflow execution are outside its scope.
+  - L5. Directory-name exclusions can omit legitimate source directories.
+  - L6. Only the documented filename and test conventions are recognized.
+  - L7. Content reachable only through links is outside the scan.
+  - L8. Binary files are outside content inspection. Unsupported encodings provide raw-byte secret matching and line counts only.
+  - L16. Filenames appear in escaped form and can disclose secrets embedded in names.
+
+Disclaimer
+  This score reflects conformance to RepoAudit's documented hygiene rules only. It is not a measure of software quality, correctness or security. Security-related results are heuristic signals, not verified vulnerabilities; a passing result does not prove the absence of secrets or vulnerabilities.
